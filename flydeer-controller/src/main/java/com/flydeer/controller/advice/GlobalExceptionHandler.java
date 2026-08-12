@@ -14,6 +14,7 @@ import com.flydeer.contract.common.response.ApiResult;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -61,7 +62,7 @@ public class GlobalExceptionHandler {
             .body(ApiResult.fail(ex.getCode(), ex.getMessage(), Map.of("rev", ex.getRev())));
     }
 
-    @ExceptionHandler({MethodArgumentNotValidException.class, BindException.class})
+    @ExceptionHandler({MethodArgumentNotValidException.class, BindException.class, HttpMessageNotReadableException.class})
     public ResponseEntity<ApiResult<Void>> handleValidation(Exception ex) {
         return ResponseEntity.badRequest().body(ApiResult.fail(ErrorCodes.BAD_REQUEST, ex.getMessage()));
     }

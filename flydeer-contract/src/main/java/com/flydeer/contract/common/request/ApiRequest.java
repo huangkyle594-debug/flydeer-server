@@ -7,7 +7,7 @@ import lombok.Setter;
 import java.util.List;
 
 /**
- * Base request filled by auth aspect.
+ * Base request; auth fields are filled by {@code @AuthCheck} (optionally with {@code @RequestBody}).
  */
 @Getter
 @Setter

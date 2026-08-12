@@ -1,5 +1,8 @@
 package com.flydeer.controller.aop;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JavaType;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.flydeer.common.enums.AuthRequiredLevel;
 import com.flydeer.common.enums.AuthResolveLevel;
 import com.flydeer.common.exception.auth.AccessTokenParseException;
@@ -19,49 +22,53 @@ import com.flydeer.service.user.utils.JwtTokenUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import org.jspecify.annotations.NonNull;
 import org.springframework.core.MethodParameter;
+import org.springframework.http.HttpInputMessage;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.http.server.ServletServerHttpRequest;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StreamUtils;
 import org.springframework.util.StringUtils;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.support.WebDataBinderFactory;
 import org.springframework.web.context.request.NativeWebRequest;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.method.support.ModelAndViewContainer;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+import java.io.IOException;
+import java.lang.reflect.Constructor;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Resolves {@link ApiRequest} parameters annotated with {@link AuthCheck}
- * from Bearer access token only (does not bind request body / query).
+ * Resolves {@link ApiRequest} (and subclasses) annotated with {@link AuthCheck}.
+ * When {@link RequestBody} is also present, deserializes the HTTP body first, then fills auth fields.
  */
 @Component
-public class AuthArgumentResolver implements HandlerMethodArgumentResolver, WebMvcConfigurer {
+public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
 
     private final JwtTokenUtils jwtTokenUtils;
     private final UserDelegateService userDelegateService;
     private final AuthCookieUtils authCookieUtils;
     private final UserConfig userConfig;
+    private final ObjectMapper objectMapper;
 
     public AuthArgumentResolver(
         JwtTokenUtils jwtTokenUtils,
         UserDelegateService userDelegateService,
         AuthCookieUtils authCookieUtils,
-        UserConfig userConfig) {
+        UserConfig userConfig,
+        ObjectMapper objectMapper) {
         this.jwtTokenUtils = jwtTokenUtils;
         this.userDelegateService = userDelegateService;
         this.authCookieUtils = authCookieUtils;
         this.userConfig = userConfig;
-    }
-
-    @Override
-    public void addArgumentResolvers(List<HandlerMethodArgumentResolver> resolvers) {
-        resolvers.add(this);
+        this.objectMapper = objectMapper;
     }
 
     @Override
     public boolean supportsParameter(MethodParameter parameter) {
         return parameter.hasParameterAnnotation(AuthCheck.class)
-            && ApiRequest.class.equals(parameter.getParameterType());
+            && ApiRequest.class.isAssignableFrom(parameter.getParameterType());
     }
 
     @Override
@@ -75,14 +82,94 @@ public class AuthArgumentResolver implements HandlerMethodArgumentResolver, WebM
             throw new IllegalStateException("@AuthCheck required");
         }
 
-        ApiRequest apiRequest = new ApiRequest();
+        ApiRequest apiRequest = resolveBody(parameter, webRequest);
         HttpServletRequest httpRequest = webRequest.getNativeRequest(HttpServletRequest.class);
         AccessTokenClaims claims = resolveClaims(authCheck.resolve(), httpRequest);
         enforceRequired(authCheck.required(), claims);
+        // Always overwrite client-supplied auth fields.
+        clearAuthFields(apiRequest);
         if (claims != null) {
             fillRequest(apiRequest, claims, authCheck.resolve());
         }
         return apiRequest;
+    }
+
+    private ApiRequest resolveBody(MethodParameter parameter, NativeWebRequest webRequest) {
+        RequestBody requestBody = parameter.getParameterAnnotation(RequestBody.class);
+        if (requestBody == null) {
+            return createEmpty(parameter.getParameterType());
+        }
+
+        HttpServletRequest httpRequest = webRequest.getNativeRequest(HttpServletRequest.class);
+        if (httpRequest == null) {
+            if (requestBody.required()) {
+                throw missingBody(parameter);
+            }
+            return createEmpty(parameter.getParameterType());
+        }
+
+        byte[] bodyBytes;
+        try {
+            bodyBytes = StreamUtils.copyToByteArray(httpRequest.getInputStream());
+        } catch (IOException ex) {
+            throw new HttpMessageNotReadableException(
+                "Failed to read request body", ex, new ServletServerHttpRequest(httpRequest));
+        }
+
+        if (bodyBytes.length == 0) {
+            if (requestBody.required()) {
+                throw missingBody(parameter, new ServletServerHttpRequest(httpRequest));
+            }
+            return createEmpty(parameter.getParameterType());
+        }
+
+        ServletServerHttpRequest inputMessage = new ServletServerHttpRequest(httpRequest);
+        try {
+            JavaType javaType = objectMapper.constructType(parameter.getGenericParameterType());
+            ApiRequest parsed = objectMapper.readValue(bodyBytes, javaType);
+            if (parsed == null) {
+                if (requestBody.required()) {
+                    throw missingBody(parameter, inputMessage);
+                }
+                return createEmpty(parameter.getParameterType());
+            }
+            return parsed;
+        } catch (JsonProcessingException ex) {
+            throw new HttpMessageNotReadableException(
+                "JSON parse error: " + ex.getOriginalMessage(), ex, inputMessage);
+        } catch (IOException ex) {
+            throw new HttpMessageNotReadableException("Failed to read request body", ex, inputMessage);
+        }
+    }
+
+    private static HttpMessageNotReadableException missingBody(MethodParameter parameter) {
+        return new HttpMessageNotReadableException(
+            "Required request body is missing: " + parameter.getParameterType().getSimpleName(),
+            (HttpInputMessage) null);
+    }
+
+    private static HttpMessageNotReadableException missingBody(
+        MethodParameter parameter, HttpInputMessage inputMessage) {
+        return new HttpMessageNotReadableException(
+            "Required request body is missing: " + parameter.getParameterType().getSimpleName(),
+            inputMessage);
+    }
+
+    private ApiRequest createEmpty(Class<?> type) {
+        try {
+            Constructor<?> constructor = type.getDeclaredConstructor();
+            constructor.setAccessible(true);
+            return (ApiRequest) constructor.newInstance();
+        } catch (ReflectiveOperationException ex) {
+            throw new IllegalStateException("Cannot instantiate " + type.getName(), ex);
+        }
+    }
+
+    private void clearAuthFields(ApiRequest apiRequest) {
+        apiRequest.setUserId(null);
+        apiRequest.setVerified(false);
+        apiRequest.setName(null);
+        apiRequest.setAllUserIds(null);
     }
 
     private AccessTokenClaims resolveClaims(AuthResolveLevel resolveLevel, HttpServletRequest httpRequest)

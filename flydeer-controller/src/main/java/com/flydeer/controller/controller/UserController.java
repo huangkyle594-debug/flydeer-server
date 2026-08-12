@@ -38,21 +38,19 @@ public class UserController {
 
     @GetMapping("/me")
     public ApiResult<UserProfileVO> me(
-        @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.AUTHENTICATED) ApiRequest apiRequest)
+        @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.AUTHENTICATED) ApiRequest request)
         throws UserNotFoundException, UserInvalidException, NeedVerifyException {
 
-        return ApiResult.ok(userMangeApi.me(apiRequest));
+        return ApiResult.ok(userMangeApi.me(request));
     }
 
     @PostMapping("/me/name")
     public ApiResult<JwtTokenVO> updateName(
-        @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.VERIFIED) ApiRequest apiRequest,
-        @RequestBody UpdateUserNameRequest body,
+        @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.VERIFIED)
+        @RequestBody UpdateUserNameRequest request,
         HttpServletResponse response)
         throws UserNotFoundException, UserInvalidException, NeedVerifyException {
 
-        UpdateUserNameRequest request = new UpdateUserNameRequest(apiRequest);
-        request.setName(body.getName());
         JwtTokenVO token = userMangeApi.updateName(request);
         authCookieUtils.writeRefreshCookie(response, token);
         return ApiResult.ok(token.clearRefreshToken());
@@ -60,13 +58,11 @@ public class UserController {
 
     @PostMapping("/me/phone/send")
     public ApiResult<Void> sendSms(
-        @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.AUTHENTICATED) ApiRequest apiRequest,
-        @RequestBody SendSmsCodeRequest body,
+        @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.AUTHENTICATED)
+        @RequestBody SendSmsCodeRequest request,
         HttpServletRequest http)
         throws SmsFrequencyException, SmsSendException {
 
-        SendSmsCodeRequest request = new SendSmsCodeRequest(apiRequest);
-        request.setPhone(body.getPhone());
         request.setIp(IpUtils.clientIp(http));
         authorizationApi.sendSmsCode(request);
         return ApiResult.ok();
@@ -74,15 +70,12 @@ public class UserController {
 
     @PostMapping("/me/phone/bind")
     public ApiResult<JwtTokenVO> bindPhone(
-        @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.AUTHENTICATED) ApiRequest apiRequest,
-        @RequestBody BindPhoneRequest body,
+        @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.AUTHENTICATED)
+        @RequestBody BindPhoneRequest request,
         HttpServletResponse response)
         throws UserNotFoundException, SmsVerifyException, UserInvalidException,
         BindPhoneExceedException, PhoneChannelOperateException, NeedVerifyException {
 
-        BindPhoneRequest request = new BindPhoneRequest(apiRequest);
-        request.setPhone(body.getPhone());
-        request.setCode(body.getCode());
         JwtTokenVO token = userMangeApi.bindPhone(request);
         authCookieUtils.writeRefreshCookie(response, token);
         return ApiResult.ok(token.clearRefreshToken());
@@ -90,11 +83,11 @@ public class UserController {
 
     @PostMapping("/me/cancel")
     public ApiResult<Void> cancel(
-        @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.AUTHENTICATED) ApiRequest apiRequest,
+        @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.AUTHENTICATED) ApiRequest request,
         HttpServletResponse response)
         throws UserNotFoundException {
 
-        userMangeApi.cancel(apiRequest);
+        userMangeApi.cancel(request);
         authCookieUtils.clearRefreshCookie(response);
         return ApiResult.ok();
     }

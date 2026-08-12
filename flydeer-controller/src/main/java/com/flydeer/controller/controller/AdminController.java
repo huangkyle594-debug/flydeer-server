@@ -12,7 +12,6 @@ import com.flydeer.contract.admin.request.DisableUserRequest;
 import com.flydeer.contract.atlas.request.AtlasIdRequest;
 import com.flydeer.contract.atlas.request.AtlasQuery;
 import com.flydeer.contract.atlas.vo.AtlasVO;
-import com.flydeer.contract.common.request.ApiRequest;
 import com.flydeer.contract.common.request.PageRequest;
 import com.flydeer.contract.common.response.ApiResult;
 import com.flydeer.contract.common.vo.PageVO;
@@ -32,29 +31,20 @@ public class AdminController {
 
     @PostMapping("/user/disable")
     public ApiResult<Void> disableUser(
-        @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.ADMIN) ApiRequest apiRequest,
-        @RequestBody DisableUserRequest body)
+        @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.ADMIN)
+        @RequestBody DisableUserRequest request)
         throws UserNotFoundException {
 
-        DisableUserRequest request = new DisableUserRequest(apiRequest);
-        request.setOperatorId(body.getOperatorId());
         adminApi.disableUser(request);
         return ApiResult.ok();
     }
 
     @PostMapping("/atlas/pending")
     public ApiResult<PageVO<AtlasVO>> pagePendingAtlases(
-        @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.ADMIN) ApiRequest apiRequest,
-        @RequestBody(required = false) PageRequest<AtlasQuery> body) {
+        @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.ADMIN)
+        @RequestBody(required = false) PageRequest<AtlasQuery> request) {
 
-        PageRequest<AtlasQuery> request = new PageRequest<>(apiRequest);
-        if (body != null) {
-            request.setQuery(body.getQuery() != null ? body.getQuery() : new AtlasQuery());
-            request.setPage(body.getPage());
-            request.setPageSize(body.getPageSize());
-            request.setOrderBy(body.getOrderBy());
-            request.setIsAsc(body.getIsAsc());
-        } else {
+        if (request.getQuery() == null) {
             request.setQuery(new AtlasQuery());
         }
         return ApiResult.ok(adminApi.pagePendingAtlases(request));
@@ -62,12 +52,10 @@ public class AdminController {
 
     @PostMapping("/atlas/approve")
     public ApiResult<Void> approveAtlas(
-        @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.ADMIN) ApiRequest apiRequest,
-        @RequestBody AtlasIdRequest body)
+        @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.ADMIN)
+        @RequestBody AtlasIdRequest request)
         throws AtlasNotFoundException, AtlasApproveException, AtlasNotVisibleException, AtlasForbiddenException {
 
-        AtlasIdRequest request = new AtlasIdRequest(apiRequest);
-        request.setAtlasId(body.getAtlasId());
         adminApi.approveAtlas(request);
         return ApiResult.ok();
     }

@@ -36,13 +36,10 @@ public class AuthController {
 
     @PostMapping("/sms/send")
     public ApiResult<Void> sendSms(
-        @AuthCheck ApiRequest apiRequest,
-        @RequestBody SendSmsCodeRequest body,
+        @AuthCheck @RequestBody SendSmsCodeRequest request,
         HttpServletRequest http)
         throws SmsFrequencyException, SmsSendException {
 
-        SendSmsCodeRequest request = new SendSmsCodeRequest(apiRequest);
-        request.setPhone(body.getPhone());
         request.setIp(IpUtils.clientIp(http));
         authorizationApi.sendSmsCode(request);
         return ApiResult.ok();
@@ -50,16 +47,12 @@ public class AuthController {
 
     @PostMapping("/sms/login")
     public ApiResult<JwtTokenVO> smsLogin(
-        @AuthCheck ApiRequest apiRequest,
-        @RequestBody SmsLoginRequest body,
+        @AuthCheck @RequestBody SmsLoginRequest request,
         HttpServletRequest http,
         HttpServletResponse response)
         throws SmsVerifyException, UserInvalidException, LoginFrequencyException {
 
-        SmsLoginRequest request = new SmsLoginRequest(apiRequest);
         request.setIp(IpUtils.clientIp(http));
-        request.setPhone(body.getPhone());
-        request.setCode(body.getCode());
         JwtTokenVO tokens = authorizationApi.loginBySms(request);
         authCookieUtils.writeRefreshCookie(response, tokens);
         return ApiResult.ok(tokens.clearRefreshToken());

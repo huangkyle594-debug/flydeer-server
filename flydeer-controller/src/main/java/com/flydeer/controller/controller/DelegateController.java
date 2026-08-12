@@ -8,7 +8,6 @@ import com.flydeer.common.exception.business.UserInvalidException;
 import com.flydeer.common.exception.business.UserNotFoundException;
 import com.flydeer.common.exception.request.DelegateRevokeException;
 import com.flydeer.common.exception.request.DelegateSelfException;
-import com.flydeer.contract.common.request.ApiRequest;
 import com.flydeer.contract.common.response.ApiResult;
 import com.flydeer.contract.user.UserDelegateApi;
 import com.flydeer.contract.user.request.DelegateOperateRequest;
@@ -32,48 +31,38 @@ public class DelegateController {
 
     @PostMapping("/query")
     public ApiResult<List<DelegateVO>> list(
-        @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.AUTHENTICATED) ApiRequest apiRequest,
-        @RequestBody QueryDelegateRequest body) {
+        @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.AUTHENTICATED)
+        @RequestBody QueryDelegateRequest request) {
 
-        QueryDelegateRequest request = new QueryDelegateRequest(apiRequest);
-        request.setStatus(body.getStatus());
-        request.setRelation(body.getRelation());
         return ApiResult.ok(userDelegateApi.queryDelegateRelation(request));
     }
 
     @PostMapping("/create")
     public ApiResult<Void> create(
-        @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.VERIFIED) ApiRequest apiRequest,
-        @RequestBody DelegateOperateRequest body)
+        @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.VERIFIED)
+        @RequestBody DelegateOperateRequest request)
         throws UserNotFoundException, UserInvalidException, DelegateSelfException, NeedVerifyException {
 
-        DelegateOperateRequest request = new DelegateOperateRequest(apiRequest);
-        request.setOperateId(body.getOperateId());
         userDelegateApi.delegate(request);
         return ApiResult.ok();
     }
 
     @PostMapping("/accept")
     public ApiResult<Void> accept(
-        @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.VERIFIED) ApiRequest apiRequest,
-        @RequestBody DelegateOperateRequest body)
+        @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.VERIFIED)
+        @RequestBody DelegateOperateRequest request)
         throws UserNotFoundException, UserInvalidException, DelegateNotFoundException, NeedVerifyException {
 
-        DelegateOperateRequest request = new DelegateOperateRequest(apiRequest);
-        request.setOperateId(body.getOperateId());
         userDelegateApi.accept(request);
         return ApiResult.ok();
     }
 
     @PostMapping("/revoke")
     public ApiResult<Void> revoke(
-        @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.VERIFIED) ApiRequest apiRequest,
-        @RequestBody DelegateOperateRequest body)
+        @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.VERIFIED)
+        @RequestBody DelegateOperateRequest request)
         throws DelegateNotFoundException, DelegateRevokeException {
 
-        DelegateOperateRequest request = new DelegateOperateRequest(apiRequest);
-        request.setOperateId(body.getOperateId());
-        request.setRelation(body.getRelation());
         userDelegateApi.revoke(request);
         return ApiResult.ok();
     }
