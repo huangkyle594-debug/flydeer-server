@@ -1,3 +1,3 @@
-package com.flydeer.service.user.model;
+package com.flydeer.service.oauth.model;
 
 public record OauthUserRecord(String channelUid, String username) {}

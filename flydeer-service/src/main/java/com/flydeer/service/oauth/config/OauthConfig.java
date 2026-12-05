@@ -1,13 +1,9 @@
-package com.flydeer.service.user.config;
+package com.flydeer.service.oauth.config;
 
-import com.flydeer.service.user.model.OauthProviderPojo;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
-
-import java.util.HashMap;
-import java.util.Map;
 
 @Getter
 @Setter
@@ -17,9 +13,4 @@ public class OauthConfig {
 
     private String secret;
     private Long timeout;
-    private Map<String, OauthProviderPojo> oauth = new HashMap<>();
-
-    public OauthProviderPojo get(String provider) {
-        return oauth.get(provider);
-    }
 }

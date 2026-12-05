@@ -18,7 +18,7 @@ import com.flydeer.repository.mysql.dto.UserInfoDTO;
 import com.flydeer.repository.mysql.option.user.UserOptions;
 import com.flydeer.service.sms.SmsVerifyService;
 import com.flydeer.service.user.UserService;
-import com.flydeer.service.user.utils.JwtTokenUtils;
+import com.flydeer.service.oauth.JwtTokenService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -29,7 +29,7 @@ public class UserMangeApiImpl implements UserMangeApi {
 
     private final UserService userService;
     private final SmsVerifyService smsVerifyService;
-    private final JwtTokenUtils jwtTokenUtils;
+    private final JwtTokenService jwtTokenService;
 
     @Override
     public UserProfileVO me(@Valid ApiRequest request)
@@ -48,7 +48,7 @@ public class UserMangeApiImpl implements UserMangeApi {
         throws UserNotFoundException, UserInvalidException, NeedVerifyException {
         UserInfoDTO user = userService.updateUserName(request.getUserId(), request.getName());
         return AuthorizationMapping.INSTANCE.jwtToken(
-            jwtTokenUtils.issue(user.getId(), isVerified(user), user.getStatus(), user.getName()));
+            jwtTokenService.issue(user.getId(), isVerified(user), user.getStatus(), user.getName()));
     }
 
     @Override
@@ -58,7 +58,7 @@ public class UserMangeApiImpl implements UserMangeApi {
         smsVerifyService.checkVerifyCode(request.getPhone(), request.getCode());
         UserInfoDTO user = userService.bindPhone(request.getUserId(), request.getPhone());
         return AuthorizationMapping.INSTANCE.jwtToken(
-            jwtTokenUtils.issue(user.getId(), true, user.getStatus(), user.getName()));
+            jwtTokenService.issue(user.getId(), true, user.getStatus(), user.getName()));
     }
 
     @Override

@@ -1,14 +1,15 @@
-package com.flydeer.service.user.utils;
+package com.flydeer.service.oauth;
 
 import com.flydeer.common.exception.auth.AccessTokenParseException;
 import com.flydeer.common.exception.auth.RefreshTokenParseException;
 import com.flydeer.contract.user.enums.UserStatusEnum;
+import com.flydeer.service.oauth.model.AccessTokenClaims;
 import com.flydeer.service.user.config.JwtTokenConfig;
-import com.flydeer.service.user.model.AccessTokenClaims;
-import com.flydeer.service.user.model.IssuedTokensRecord;
+import com.flydeer.service.oauth.model.IssuedTokensRecord;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.util.Assert;
 
@@ -18,7 +19,8 @@ import java.time.Instant;
 import java.util.Date;
 
 @Service
-public class JwtTokenUtils {
+@AllArgsConstructor
+public class JwtTokenService {
 
     public static final String TYP_ACCESS = "access";
     public static final String TYP_REFRESH = "refresh";
@@ -28,9 +30,7 @@ public class JwtTokenUtils {
 
     private final JwtTokenConfig jwtTokenConfig;
 
-    public JwtTokenUtils(JwtTokenConfig jwtTokenConfig) {
-        this.jwtTokenConfig = jwtTokenConfig;
-    }
+
 
     public IssuedTokensRecord issue(long userId, boolean verified, Integer status, String name) {
         Instant now = Instant.now();

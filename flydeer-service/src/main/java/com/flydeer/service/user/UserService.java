@@ -20,7 +20,7 @@ import com.flydeer.service.user.config.UserConfig;
 import com.flydeer.service.user.event.UserDeletedEvent;
 import com.flydeer.service.user.event.UserDisabledEvent;
 import com.flydeer.service.user.event.UserNameUpdatedEvent;
-import com.flydeer.service.user.model.OauthUserRecord;
+import com.flydeer.service.oauth.model.OauthUserRecord;
 import lombok.AllArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;

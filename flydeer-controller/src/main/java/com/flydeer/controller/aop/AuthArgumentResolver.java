@@ -17,8 +17,8 @@ import com.flydeer.controller.utils.AuthCookieUtils;
 import com.flydeer.repository.mysql.dto.UserDelegateDTO;
 import com.flydeer.service.user.UserDelegateService;
 import com.flydeer.service.user.config.UserConfig;
-import com.flydeer.service.user.model.AccessTokenClaims;
-import com.flydeer.service.user.utils.JwtTokenUtils;
+import com.flydeer.service.oauth.model.AccessTokenClaims;
+import com.flydeer.service.oauth.JwtTokenService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.jspecify.annotations.NonNull;
 import org.springframework.core.MethodParameter;
@@ -46,19 +46,19 @@ import java.util.List;
 @Component
 public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
 
-    private final JwtTokenUtils jwtTokenUtils;
+    private final JwtTokenService jwtTokenService;
     private final UserDelegateService userDelegateService;
     private final AuthCookieUtils authCookieUtils;
     private final UserConfig userConfig;
     private final ObjectMapper objectMapper;
 
     public AuthArgumentResolver(
-        JwtTokenUtils jwtTokenUtils,
+        JwtTokenService jwtTokenService,
         UserDelegateService userDelegateService,
         AuthCookieUtils authCookieUtils,
         UserConfig userConfig,
         ObjectMapper objectMapper) {
-        this.jwtTokenUtils = jwtTokenUtils;
+        this.jwtTokenService = jwtTokenService;
         this.userDelegateService = userDelegateService;
         this.authCookieUtils = authCookieUtils;
         this.userConfig = userConfig;
@@ -181,7 +181,7 @@ public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
         if (!StringUtils.hasText(token)) {
             return null;
         }
-        return jwtTokenUtils.parseAccessToken(token);
+        return jwtTokenService.parseAccessToken(token);
     }
 
     private void enforceRequired(AuthRequiredLevel required, AccessTokenClaims claims)

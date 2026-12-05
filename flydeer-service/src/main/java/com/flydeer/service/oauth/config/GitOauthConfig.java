@@ -1,11 +1,11 @@
-package com.flydeer.service.user.model;
+package com.flydeer.service.oauth.config;
 
 import lombok.Getter;
 import lombok.Setter;
 
 @Getter
 @Setter
-public class OauthProviderPojo {
+public class GitOauthConfig {
     private String clientId;
     private String clientSecret;
     private String redirectUri;

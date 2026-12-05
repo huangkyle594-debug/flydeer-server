@@ -44,8 +44,8 @@ import java.util.TimeZone;
 @ConfigurationPropertiesScan(basePackageClasses = {ServiceConfiguration.class, RepositoryApplication.class})
 public class ServiceConfiguration {
 
-    @Bean
-    public RestClient.Builder restClientBuilder() {
+    @Bean("oauthRestClient")
+    public RestClient restClient() {
         // GitHub 等站点在 JDK HttpClient + HTTP/2 下偶发 EOF；强制 HTTP/1.1 更稳
         HttpClient httpClient = HttpClient.newBuilder()
             .version(HttpClient.Version.HTTP_1_1)
@@ -53,7 +53,7 @@ public class ServiceConfiguration {
             .build();
         JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
         requestFactory.setReadTimeout(Duration.ofSeconds(30));
-        return RestClient.builder().requestFactory(requestFactory);
+        return RestClient.builder().requestFactory(requestFactory).build();
     }
 
     @Bean

@@ -1,4 +1,4 @@
-package com.flydeer.service.user.model;
+package com.flydeer.service.oauth.model;
 
 import com.flydeer.contract.user.enums.UserStatusEnum;
 
