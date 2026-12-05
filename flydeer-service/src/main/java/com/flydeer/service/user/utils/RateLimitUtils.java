@@ -12,6 +12,7 @@ import java.time.Duration;
 import java.util.concurrent.atomic.AtomicInteger;
 
 @Component
+@Deprecated
 public class RateLimitUtils {
 
     private final RateLimitConfig rateLimitConfig;

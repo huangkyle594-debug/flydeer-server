@@ -1,16 +1,14 @@
 package com.flydeer.common.utils;
 
-import org.springframework.util.StringUtils;
-
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
+import org.springframework.util.StringUtils;
 
 public class PhoneNumberUtils {
 
-    private PhoneNumberUtils() {
-    }
+    private PhoneNumberUtils() {}
 
     public static String maskPhone(String phone) {
         if (!StringUtils.hasText(phone) || phone.length() < 7) {

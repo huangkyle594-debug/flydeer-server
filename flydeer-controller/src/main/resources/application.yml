@@ -65,14 +65,43 @@ app:
     step-min: 1
     step-max: 99
   sms:
-    mock-enabled: true
-    access-key-id:
-    access-key-secret:
-    sign-name:
-    template-code:
-    region: cn-shanghai
-    endpoint: dypnsapi.aliyuncs.com
-    country-code: "86"
+    provider: mock
+    aliyun:
+      access-key-id:
+      access-key-secret:
+      sign-name:
+      template-code:
+      region: cn-shanghai
+      endpoint: dypnsapi.aliyuncs.com
+      country-code: "86"
+      code-length: 6
+      valid-time-seconds: 300
+      send-interval-seconds: 60
+      template-expire-minutes: 5
+    tencent:
+      secret-id:
+      secret-key:
+      sdk-app-id:
+      sign-name:
+      template-id:
+      region: ap-guangzhou
+      endpoint: sms.tencentcloudapi.com
+      country-code: "86"
+      code-length: 6
+      valid-time-seconds: 300
+      template-expire-minutes: 5
+    huawei:
+      app-key:
+      app-secret:
+      sender:
+      signature:
+      template-id:
+      region: cn-north-4
+      endpoint: https://smsapi.cn-north-4.myhuaweicloud.com
+      country-code: "86"
+      code-length: 6
+      valid-time-seconds: 300
+      template-expire-minutes: 5
   user:
     phone-hash-salt: change-me-phone-hash-salt!!
     admin-ids: [ ]

@@ -14,5 +14,4 @@ public class BusinessException extends Exception {
         super(message);
         this.code = code;
     }
-
 }

@@ -1,8 +1,7 @@
 package com.flydeer.common.utils;
 
-import org.springframework.util.StringUtils;
-
 import java.util.UUID;
+import org.springframework.util.StringUtils;
 
 public class TextUtils {
 

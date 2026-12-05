@@ -16,7 +16,7 @@ import com.flydeer.contract.user.vo.JwtTokenVO;
 import com.flydeer.contract.user.vo.UserProfileVO;
 import com.flydeer.repository.mysql.dto.UserInfoDTO;
 import com.flydeer.repository.mysql.option.user.UserOptions;
-import com.flydeer.service.user.SmsVerifyService;
+import com.flydeer.service.sms.SmsVerifyService;
 import com.flydeer.service.user.UserService;
 import com.flydeer.service.user.utils.JwtTokenUtils;
 import jakarta.validation.Valid;

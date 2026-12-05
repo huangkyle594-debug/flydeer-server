@@ -57,6 +57,5 @@ public final class ErrorCodes {
 
     public static final int UNKNOWN = 999999;
 
-    private ErrorCodes() {
-    }
+    private ErrorCodes() {}
 }

@@ -35,6 +35,8 @@
         <spring-cloud.version>2025.0.3</spring-cloud.version>
         <jjwt.version>0.12.6</jjwt.version>
         <aliyun-dypnsapi.version>2.0.0</aliyun-dypnsapi.version>
+        <tencentcloud-sms.version>3.2.18</tencentcloud-sms.version>
+        <huaweicloud-smsapi.version>3.1.225</huaweicloud-smsapi.version>
         <jacoco.version>0.8.14</jacoco.version>
         <spotless.version>3.2.0</spotless.version>
         <palantir-java-format.version>2.85.0</palantir-java-format.version>
@@ -110,6 +112,16 @@
                 <groupId>com.aliyun</groupId>
                 <artifactId>alibabacloud-dypnsapi20170525</artifactId>
                 <version>${aliyun-dypnsapi.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.tencentcloudapi</groupId>
+                <artifactId>tencentcloud-sdk-java-sms</artifactId>
+                <version>${tencentcloud-sms.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.huaweicloud.sdk</groupId>
+                <artifactId>huaweicloud-sdk-smsapi</artifactId>
+                <version>${huaweicloud-smsapi.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

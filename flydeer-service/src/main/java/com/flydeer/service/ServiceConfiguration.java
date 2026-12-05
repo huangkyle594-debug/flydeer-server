@@ -1,17 +1,27 @@
 package com.flydeer.service;
 
+import com.aliyun.auth.credentials.Credential;
+import com.aliyun.auth.credentials.provider.StaticCredentialProvider;
+import com.aliyun.sdk.service.dypnsapi20170525.AsyncClient;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.flydeer.repository.mysql.config.IdGenerateConfig;
-import com.flydeer.service.atlas.config.AtlasConfig;
-import com.flydeer.service.common.config.CommonConfig;
-import com.flydeer.service.graph.config.GraphConfig;
-import com.flydeer.service.user.config.*;
+import com.flydeer.repository.RepositoryApplication;
+import com.flydeer.service.sms.config.AliyunSmsConfig;
+import com.flydeer.service.sms.config.HuaweiSmsConfig;
+import com.flydeer.service.sms.config.TencentSmsConfig;
+import com.huaweicloud.sdk.core.http.HttpConfig;
+import com.huaweicloud.sdk.core.region.Region;
+import com.huaweicloud.sdk.smsapi.v1.SMSApiClient;
+import com.huaweicloud.sdk.smsapi.v1.SMSApiCredentials;
+import com.tencentcloudapi.common.profile.ClientProfile;
+import com.tencentcloudapi.common.profile.HttpProfile;
+import com.tencentcloudapi.sms.v20210111.SmsClient;
+import darabonba.core.client.ClientOverrideConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -31,16 +41,7 @@ import java.util.TimeZone;
 @Configuration
 @EnableAsync
 @EnableTransactionManagement
-@EnableConfigurationProperties({
-    IdGenerateConfig.class,
-    JwtTokenConfig.class,
-    OauthConfig.class,
-    SmsConfig.class,
-    RateLimitConfig.class,
-    UserConfig.class,
-    CommonConfig.class,
-    AtlasConfig.class,
-    GraphConfig.class})
+@ConfigurationPropertiesScan(basePackageClasses = {ServiceConfiguration.class, RepositoryApplication.class})
 public class ServiceConfiguration {
 
     @Bean
@@ -53,6 +54,43 @@ public class ServiceConfiguration {
         JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
         requestFactory.setReadTimeout(Duration.ofSeconds(30));
         return RestClient.builder().requestFactory(requestFactory);
+    }
+
+    @Bean
+    public AsyncClient aliyunAsyncClient(AliyunSmsConfig aliyunSmsConfig) {
+        StaticCredentialProvider provider = StaticCredentialProvider.create(Credential.builder()
+            .accessKeyId(aliyunSmsConfig.getAccessKeyId())
+            .accessKeySecret(aliyunSmsConfig.getAccessKeySecret())
+            .build());
+        return AsyncClient.builder()
+            .region(aliyunSmsConfig.getRegion())
+            .credentialsProvider(provider)
+            .overrideConfiguration(
+                ClientOverrideConfiguration.create().setEndpointOverride(aliyunSmsConfig.getEndpoint()))
+            .build();
+    }
+
+    @Bean
+    public SmsClient tencentSmsClient(TencentSmsConfig tencentSmsConfig) {
+        com.tencentcloudapi.common.Credential credential = new com.tencentcloudapi.common.Credential(
+            tencentSmsConfig.getSecretId(), tencentSmsConfig.getSecretKey());
+        HttpProfile httpProfile = new HttpProfile();
+        httpProfile.setEndpoint(tencentSmsConfig.getEndpoint());
+        ClientProfile clientProfile = new ClientProfile();
+        clientProfile.setHttpProfile(httpProfile);
+        return new SmsClient(credential, tencentSmsConfig.getRegion(), clientProfile);
+    }
+
+    @Bean
+    public SMSApiClient huaweiSmsClient(HuaweiSmsConfig huaweiSmsConfig) {
+        SMSApiCredentials credentials = new SMSApiCredentials()
+            .withAk(huaweiSmsConfig.getAppKey())
+            .withSk(huaweiSmsConfig.getAppSecret());
+        return SMSApiClient.newBuilder()
+            .withHttpConfig(HttpConfig.getDefaultHttpConfig())
+            .withCredential(credentials)
+            .withRegion(new Region(huaweiSmsConfig.getRegion(), huaweiSmsConfig.getEndpoint()))
+            .build();
     }
 
     @Bean
