@@ -2,6 +2,7 @@ package com.flydeer.contract.user;
 
 import com.flydeer.common.exception.auth.NeedVerifyException;
 import com.flydeer.common.exception.auth.SmsVerifyException;
+import com.flydeer.common.exception.auth.TokenIssueException;
 import com.flydeer.common.exception.business.BindPhoneExceedException;
 import com.flydeer.common.exception.business.PhoneChannelOperateException;
 import com.flydeer.common.exception.business.UserInvalidException;
@@ -20,10 +21,11 @@ public interface UserMangeApi {
      * Update display name and re-issue tokens with the new name claim.
      */
     JwtTokenVO updateName(UpdateUserNameRequest request)
-        throws UserNotFoundException, UserInvalidException, NeedVerifyException;
+        throws UserNotFoundException, UserInvalidException, NeedVerifyException, TokenIssueException;
 
     JwtTokenVO bindPhone(BindPhoneRequest request) throws UserNotFoundException, SmsVerifyException,
-        UserInvalidException, BindPhoneExceedException, PhoneChannelOperateException, NeedVerifyException;
+        UserInvalidException, BindPhoneExceedException, PhoneChannelOperateException, NeedVerifyException,
+        TokenIssueException;
 
     /**
      * Self-cancel: delete account + {@code UserDeletedEvent}.

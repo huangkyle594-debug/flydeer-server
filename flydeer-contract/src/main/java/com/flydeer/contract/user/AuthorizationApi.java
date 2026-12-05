@@ -15,13 +15,14 @@ public interface AuthorizationApi {
     void sendSmsCode(SendSmsCodeRequest request) throws SmsFrequencyException, SmsSendException;
 
     JwtTokenVO loginBySms(SmsLoginRequest request)
-        throws LoginFrequencyException, SmsVerifyException, UserInvalidException;
+        throws LoginFrequencyException, SmsVerifyException, UserInvalidException, TokenIssueException;
 
     OauthUrlVO oauthLoginUrl(OauthLoginRequest request) throws OauthUrlBuildException;
 
     JwtTokenVO oauthCallback(OauthCallbackRequest request)
-        throws OauthValidateException, OauthExchangeException, UserInvalidException;
+        throws OauthValidateException, OauthExchangeException, UserInvalidException, TokenIssueException;
 
     JwtTokenVO refresh(RefreshTokenRequest request)
-        throws RefreshTokenParseException, UserNotFoundException, UserInvalidException, NeedVerifyException;
+        throws RefreshTokenParseException, UserNotFoundException, UserInvalidException, NeedVerifyException,
+        TokenIssueException;
 }

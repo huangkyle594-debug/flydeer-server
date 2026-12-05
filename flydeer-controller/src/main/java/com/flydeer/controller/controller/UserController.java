@@ -5,6 +5,7 @@ import com.flydeer.common.enums.AuthResolveLevel;
 import com.flydeer.common.exception.auth.NeedVerifyException;
 import com.flydeer.common.exception.auth.SmsSendException;
 import com.flydeer.common.exception.auth.SmsVerifyException;
+import com.flydeer.common.exception.auth.TokenIssueException;
 import com.flydeer.common.exception.business.BindPhoneExceedException;
 import com.flydeer.common.exception.business.PhoneChannelOperateException;
 import com.flydeer.common.exception.business.UserInvalidException;
@@ -49,7 +50,7 @@ public class UserController {
         @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.VERIFIED)
         @RequestBody UpdateUserNameRequest request,
         HttpServletResponse response)
-        throws UserNotFoundException, UserInvalidException, NeedVerifyException {
+        throws UserNotFoundException, UserInvalidException, NeedVerifyException, TokenIssueException {
 
         JwtTokenVO token = userMangeApi.updateName(request);
         authCookieUtils.writeRefreshCookie(response, token);
@@ -74,7 +75,7 @@ public class UserController {
         @RequestBody BindPhoneRequest request,
         HttpServletResponse response)
         throws UserNotFoundException, SmsVerifyException, UserInvalidException,
-        BindPhoneExceedException, PhoneChannelOperateException, NeedVerifyException {
+        BindPhoneExceedException, PhoneChannelOperateException, NeedVerifyException, TokenIssueException {
 
         JwtTokenVO token = userMangeApi.bindPhone(request);
         authCookieUtils.writeRefreshCookie(response, token);

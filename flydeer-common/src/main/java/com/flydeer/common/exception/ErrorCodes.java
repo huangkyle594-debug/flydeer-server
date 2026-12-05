@@ -15,6 +15,7 @@ public final class ErrorCodes {
     public static final int OAUTH_EXCHANGE = 30050;
     public static final int SMS_SEND = 30060;
     public static final int SMS_VERIFY = 30070;
+    public static final int TOKEN_ISSUE = 30080;
 
     public static final int NEED_LOGIN = 31010;
     public static final int NEED_VERIFY = 31020;
@@ -57,5 +58,6 @@ public final class ErrorCodes {
 
     public static final int UNKNOWN = 999999;
 
-    private ErrorCodes() {}
+    private ErrorCodes() {
+    }
 }

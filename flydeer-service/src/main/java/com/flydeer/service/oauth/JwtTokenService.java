@@ -1,11 +1,13 @@
 package com.flydeer.service.oauth;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.flydeer.common.exception.auth.AccessTokenParseException;
 import com.flydeer.common.exception.auth.RefreshTokenParseException;
-import com.flydeer.contract.user.enums.UserStatusEnum;
+import com.flydeer.common.exception.auth.TokenIssueException;
 import com.flydeer.service.oauth.model.AccessTokenClaims;
+import com.flydeer.service.oauth.model.IssuedToken;
 import com.flydeer.service.user.config.JwtTokenConfig;
-import com.flydeer.service.oauth.model.IssuedTokensRecord;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -24,32 +26,30 @@ public class JwtTokenService {
 
     public static final String TYP_ACCESS = "access";
     public static final String TYP_REFRESH = "refresh";
-    public static final String CLAIM_VERIFIED = "verified";
-    public static final String CLAIM_STATUS = "status";
-    public static final String CLAIM_NAME = "name";
+    public static final String CLAIM_USER = "user";
 
     private final JwtTokenConfig jwtTokenConfig;
+    private final ObjectMapper objectMapper;
 
-
-
-    public IssuedTokensRecord issue(long userId, boolean verified, Integer status, String name) {
-        Instant now = Instant.now();
-        Instant accessExp = now.plus(jwtTokenConfig.getAccessTokenTtl());
-        Instant refreshExp = now.plus(jwtTokenConfig.getRefreshTokenTtl());
-        int resolvedStatus = status != null ? status : UserStatusEnum.STATUS_ACTIVE.getCode();
-        String access = buildAccessToken(userId, verified, resolvedStatus, name, now, accessExp);
-        String refresh = buildRefreshToken(userId, now, refreshExp);
-        return new IssuedTokensRecord(access, refresh, jwtTokenConfig.getAccessTokenTtl().toSeconds());
+    public IssuedToken issue(AccessTokenClaims claims) throws TokenIssueException {
+        try {
+            Instant now = Instant.now();
+            Instant accessExp = now.plus(jwtTokenConfig.getAccessTokenTtl());
+            Instant refreshExp = now.plus(jwtTokenConfig.getRefreshTokenTtl());
+            String access = buildAccessToken(claims, now, accessExp);
+            String refresh = buildRefreshToken(claims.getUserId(), now, refreshExp);
+            return IssuedToken.of(access, refresh);
+        } catch (Exception e) {
+            throw new TokenIssueException();
+        }
     }
 
-    private String buildAccessToken(
-        long userId, boolean verified, int status, String name, Instant iat, Instant exp) {
+    private String buildAccessToken(AccessTokenClaims claims, Instant iat, Instant exp) throws JsonProcessingException {
+        String claim = objectMapper.writeValueAsString(claims);
         return Jwts.builder()
-            .subject(String.valueOf(userId))
+            .subject(String.valueOf(claims.getUserId()))
             .claim("typ", TYP_ACCESS)
-            .claim(CLAIM_VERIFIED, verified)
-            .claim(CLAIM_STATUS, status)
-            .claim(CLAIM_NAME, name)
+            .claim(CLAIM_USER, claim)
             .issuedAt(Date.from(iat))
             .expiration(Date.from(exp))
             .signWith(secretKey())
@@ -66,22 +66,19 @@ public class JwtTokenService {
             .compact();
     }
 
-    public AccessTokenClaims parseAccessToken(String token) throws AccessTokenParseException {
+    public AccessTokenClaims parseAccessToken(String accessToken) throws AccessTokenParseException {
         try {
-            Claims claims = parseClaims(token, TYP_ACCESS);
-            long userId = Long.parseLong(claims.getSubject());
-            Boolean verified = claims.get(CLAIM_VERIFIED, Boolean.class);
-            Integer status = claims.get(CLAIM_STATUS, Integer.class);
-            String name = claims.get(CLAIM_NAME, String.class);
-            return new AccessTokenClaims(userId, Boolean.TRUE.equals(verified), status, name);
+            Claims claims = parseClaims(accessToken, TYP_ACCESS);
+            String claim = claims.get(CLAIM_USER, String.class);
+            return objectMapper.readValue(claim, AccessTokenClaims.class);
         } catch (Exception e) {
             throw new AccessTokenParseException();
         }
     }
 
-    public Long parseRefreshToken(String token) throws RefreshTokenParseException {
+    public Long parseRefreshToken(String refreshToken) throws RefreshTokenParseException {
         try {
-            Claims claims = parseClaims(token, TYP_REFRESH);
+            Claims claims = parseClaims(refreshToken, TYP_REFRESH);
             return Long.parseLong(claims.getSubject());
         } catch (Exception e) {
             throw new RefreshTokenParseException();

@@ -15,6 +15,7 @@ import com.flydeer.repository.mysql.dto.UserInfoDTO;
 import com.flydeer.repository.mysql.option.user.UserOptions;
 import com.flydeer.service.oauth.JwtTokenService;
 import com.flydeer.service.oauth.OauthService;
+import com.flydeer.service.oauth.model.AccessTokenClaims;
 import com.flydeer.service.oauth.model.OauthUserRecord;
 import com.flydeer.service.sms.SmsVerifyService;
 import com.flydeer.service.user.UserService;
@@ -41,12 +42,12 @@ public class AuthorizationApiImpl implements AuthorizationApi {
 
     @Override
     public JwtTokenVO loginBySms(@Valid SmsLoginRequest request)
-        throws LoginFrequencyException, SmsVerifyException, UserInvalidException {
+        throws LoginFrequencyException, SmsVerifyException, UserInvalidException, TokenIssueException {
         rateLimiter.checkLogin("sms:" + request.getPhone() + ":" + request.getIp());
         smsVerifyService.checkVerifyCode(request.getPhone(), request.getCode());
         UserInfoDTO user = userService.loginOrRegisterPhone(request.getPhone());
         return AuthorizationMapping.INSTANCE.jwtToken(
-            jwtTokenService.issue(user.getId(), isVerified(user), user.getStatus(), user.getName()));
+            jwtTokenService.issue(AccessTokenClaims.of(user.getId(), user.getName(), isVerified(user), user.getStatus())));
     }
 
     @Override
@@ -56,22 +57,23 @@ public class AuthorizationApiImpl implements AuthorizationApi {
 
     @Override
     public JwtTokenVO oauthCallback(@Valid OauthCallbackRequest request)
-        throws OauthValidateException, OauthExchangeException, UserInvalidException {
+        throws OauthValidateException, OauthExchangeException, UserInvalidException, TokenIssueException {
         oauthService.validateState(request.getChannel(), request.getState());
         OauthUserRecord info = oauthService.exchange(request.getChannel(), request.getCode());
         UserInfoDTO user = userService.loginOrRegisterOauth(request.getChannel(), info);
         return AuthorizationMapping.INSTANCE.jwtToken(
-            jwtTokenService.issue(user.getId(), isVerified(user), user.getStatus(), user.getName()));
+            jwtTokenService.issue(AccessTokenClaims.of(user.getId(), user.getName(), isVerified(user), user.getStatus())));
     }
 
     @Override
     public JwtTokenVO refresh(@Valid RefreshTokenRequest request)
-        throws RefreshTokenParseException, UserNotFoundException, UserInvalidException, NeedVerifyException {
+        throws RefreshTokenParseException, UserNotFoundException, UserInvalidException, NeedVerifyException,
+        TokenIssueException {
         long userId = jwtTokenService.parseRefreshToken(request.getRefreshToken());
         // Refresh re-reads DB status so disable takes effect at latest on token rotation.
         UserInfoDTO user = userService.queryUser(userId, UserOptions.option().requireActive());
         return AuthorizationMapping.INSTANCE.jwtToken(
-            jwtTokenService.issue(user.getId(), isVerified(user), user.getStatus(), user.getName()));
+            jwtTokenService.issue(AccessTokenClaims.of(user.getId(), user.getName(), isVerified(user), user.getStatus())));
     }
 
     private static boolean isVerified(UserInfoDTO user) {

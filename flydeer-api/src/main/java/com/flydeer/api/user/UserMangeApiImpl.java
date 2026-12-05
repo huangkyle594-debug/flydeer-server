@@ -3,6 +3,7 @@ package com.flydeer.api.user;
 import com.flydeer.api.user.mapping.AuthorizationMapping;
 import com.flydeer.common.exception.auth.NeedVerifyException;
 import com.flydeer.common.exception.auth.SmsVerifyException;
+import com.flydeer.common.exception.auth.TokenIssueException;
 import com.flydeer.common.exception.business.BindPhoneExceedException;
 import com.flydeer.common.exception.business.PhoneChannelOperateException;
 import com.flydeer.common.exception.business.UserInvalidException;
@@ -16,9 +17,10 @@ import com.flydeer.contract.user.vo.JwtTokenVO;
 import com.flydeer.contract.user.vo.UserProfileVO;
 import com.flydeer.repository.mysql.dto.UserInfoDTO;
 import com.flydeer.repository.mysql.option.user.UserOptions;
+import com.flydeer.service.oauth.JwtTokenService;
+import com.flydeer.service.oauth.model.AccessTokenClaims;
 import com.flydeer.service.sms.SmsVerifyService;
 import com.flydeer.service.user.UserService;
-import com.flydeer.service.oauth.JwtTokenService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -45,20 +47,21 @@ public class UserMangeApiImpl implements UserMangeApi {
 
     @Override
     public JwtTokenVO updateName(@Valid UpdateUserNameRequest request)
-        throws UserNotFoundException, UserInvalidException, NeedVerifyException {
+        throws UserNotFoundException, UserInvalidException, NeedVerifyException, TokenIssueException {
         UserInfoDTO user = userService.updateUserName(request.getUserId(), request.getName());
         return AuthorizationMapping.INSTANCE.jwtToken(
-            jwtTokenService.issue(user.getId(), isVerified(user), user.getStatus(), user.getName()));
+            jwtTokenService.issue(AccessTokenClaims.of(user.getId(), user.getName(), isVerified(user), user.getStatus())));
     }
 
     @Override
     public JwtTokenVO bindPhone(@Valid BindPhoneRequest request)
         throws UserNotFoundException, SmsVerifyException,
-        BindPhoneExceedException, PhoneChannelOperateException, UserInvalidException, NeedVerifyException {
+        BindPhoneExceedException, PhoneChannelOperateException, UserInvalidException, NeedVerifyException,
+        TokenIssueException {
         smsVerifyService.checkVerifyCode(request.getPhone(), request.getCode());
         UserInfoDTO user = userService.bindPhone(request.getUserId(), request.getPhone());
         return AuthorizationMapping.INSTANCE.jwtToken(
-            jwtTokenService.issue(user.getId(), true, user.getStatus(), user.getName()));
+            jwtTokenService.issue(AccessTokenClaims.of(user.getId(), user.getName(), true, user.getStatus())));
     }
 
     @Override

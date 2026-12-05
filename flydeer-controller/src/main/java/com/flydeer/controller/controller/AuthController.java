@@ -50,7 +50,7 @@ public class AuthController {
         @AuthCheck @RequestBody SmsLoginRequest request,
         HttpServletRequest http,
         HttpServletResponse response)
-        throws SmsVerifyException, UserInvalidException, LoginFrequencyException {
+        throws SmsVerifyException, UserInvalidException, LoginFrequencyException, TokenIssueException {
 
         request.setIp(IpUtils.clientIp(http));
         JwtTokenVO tokens = authorizationApi.loginBySms(request);
@@ -76,7 +76,7 @@ public class AuthController {
         @RequestParam("code") String code,
         @RequestParam("state") String state,
         HttpServletResponse response)
-        throws IOException, OauthValidateException, OauthExchangeException, UserInvalidException {
+        throws IOException, OauthValidateException, OauthExchangeException, UserInvalidException, TokenIssueException {
 
         OauthCallbackRequest request = new OauthCallbackRequest(apiRequest);
         request.setChannel(LoginChannelEnum.valueOf(provider.toUpperCase(Locale.ROOT)));
@@ -97,7 +97,7 @@ public class AuthController {
         HttpServletRequest request,
         HttpServletResponse response)
         throws RefreshTokenParseException, UserNotFoundException, UserInvalidException,
-        NeedLoginException, NeedVerifyException {
+        NeedLoginException, NeedVerifyException, TokenIssueException {
 
         String refresh = authCookieUtils.readRefreshCookie(request);
         if (!StringUtils.hasText(refresh)) {
