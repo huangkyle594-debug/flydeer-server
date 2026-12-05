@@ -15,10 +15,10 @@ import com.flydeer.contract.user.enums.DelegateRelationEnum;
 import com.flydeer.contract.user.enums.DelegateStatusEnum;
 import com.flydeer.controller.utils.AuthCookieUtils;
 import com.flydeer.repository.mysql.dto.UserDelegateDTO;
+import com.flydeer.service.oauth.JwtTokenService;
+import com.flydeer.service.oauth.model.AccessTokenClaims;
 import com.flydeer.service.user.UserDelegateService;
 import com.flydeer.service.user.config.UserConfig;
-import com.flydeer.service.oauth.model.AccessTokenClaims;
-import com.flydeer.service.oauth.JwtTokenService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.jspecify.annotations.NonNull;
 import org.springframework.core.MethodParameter;
@@ -197,33 +197,33 @@ public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
         if (!claims.active()) {
             throw new UserInvalidException();
         }
-        if (required == AuthRequiredLevel.VERIFIED && !claims.verified()) {
+        if (required == AuthRequiredLevel.VERIFIED && !claims.isVerified()) {
             throw new NeedVerifyException();
         }
-        if (required == AuthRequiredLevel.ADMIN && !userConfig.isAdmin(claims.userId())) {
+        if (required == AuthRequiredLevel.ADMIN && !userConfig.isAdmin(claims.getUserId())) {
             throw new NeedAdminException();
         }
     }
 
     private void fillRequest(ApiRequest apiRequest, AccessTokenClaims claims, AuthResolveLevel resolveLevel) {
-        apiRequest.setUserId(claims.userId());
-        apiRequest.setVerified(claims.verified());
-        apiRequest.setName(claims.name());
+        apiRequest.setUserId(claims.getUserId());
+        apiRequest.setVerified(claims.isVerified());
+        apiRequest.setName(claims.getName());
 
         if (resolveLevel == AuthResolveLevel.SELF) {
-            apiRequest.setAllUserIds(List.of(claims.userId()));
+            apiRequest.setAllUserIds(List.of(claims.getUserId()));
             return;
         }
         if (resolveLevel == AuthResolveLevel.DELEGATE) {
             List<Long> delegatedIds = userDelegateService.queryDelegations(
-                    claims.userId(),
+                    claims.getUserId(),
                     List.of(DelegateStatusEnum.ACCEPTED.name()),
                     DelegateRelationEnum.DELEGATOR)
                 .stream()
                 .map(UserDelegateDTO::getDelegatedId)
                 .toList();
             List<Long> allUserIds = new ArrayList<>(delegatedIds.size() + 1);
-            allUserIds.add(claims.userId());
+            allUserIds.add(claims.getUserId());
             allUserIds.addAll(delegatedIds);
             apiRequest.setAllUserIds(allUserIds);
         }
