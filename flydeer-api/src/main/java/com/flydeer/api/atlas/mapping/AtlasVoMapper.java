@@ -1,4 +1,4 @@
-package com.flydeer.api.atlas.mapper;
+package com.flydeer.api.atlas.mapping;
 
 import com.flydeer.contract.atlas.vo.AtlasVO;
 import com.flydeer.repository.mysql.dto.AtlasDTO;

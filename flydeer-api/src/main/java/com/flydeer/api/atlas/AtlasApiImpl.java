@@ -1,6 +1,6 @@
 package com.flydeer.api.atlas;
 
-import com.flydeer.api.atlas.mapper.AtlasVoMapper;
+import com.flydeer.api.atlas.mapping.AtlasVoMapper;
 import com.flydeer.common.exception.auth.NeedLoginException;
 import com.flydeer.common.exception.business.AtlasForbiddenException;
 import com.flydeer.common.exception.business.AtlasNotFoundException;

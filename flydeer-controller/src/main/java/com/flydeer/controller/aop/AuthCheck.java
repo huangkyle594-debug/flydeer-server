@@ -1,7 +1,7 @@
 package com.flydeer.controller.aop;
 
-import com.flydeer.common.enums.AuthRequiredLevel;
-import com.flydeer.common.enums.AuthResolveLevel;
+import com.flydeer.controller.enums.AuthRequiredLevel;
+import com.flydeer.controller.enums.AuthResolveLevel;
 import com.flydeer.contract.common.request.ApiRequest;
 import org.springframework.web.bind.annotation.RequestBody;
 

@@ -1,7 +1,7 @@
 package com.flydeer.controller.controller;
 
-import com.flydeer.common.enums.AuthRequiredLevel;
-import com.flydeer.common.enums.AuthResolveLevel;
+import com.flydeer.controller.enums.AuthRequiredLevel;
+import com.flydeer.controller.enums.AuthResolveLevel;
 import com.flydeer.common.exception.business.AtlasForbiddenException;
 import com.flydeer.common.exception.business.AtlasNotFoundException;
 import com.flydeer.common.exception.business.AtlasNotVisibleException;

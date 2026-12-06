@@ -1,7 +1,7 @@
 package com.flydeer.controller.controller;
 
-import com.flydeer.common.enums.AuthRequiredLevel;
-import com.flydeer.common.enums.AuthResolveLevel;
+import com.flydeer.controller.enums.AuthRequiredLevel;
+import com.flydeer.controller.enums.AuthResolveLevel;
 import com.flydeer.common.exception.auth.NeedVerifyException;
 import com.flydeer.common.exception.business.DelegateNotFoundException;
 import com.flydeer.common.exception.business.UserInvalidException;
@@ -29,7 +29,7 @@ public class DelegateController {
 
     private final UserDelegateApi userDelegateApi;
 
-    @PostMapping("/query")
+    @PostMapping("/list")
     public ApiResult<List<DelegateVO>> list(
         @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.AUTHENTICATED)
         @RequestBody QueryDelegateRequest request) {

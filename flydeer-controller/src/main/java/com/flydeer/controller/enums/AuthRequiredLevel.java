@@ -1,4 +1,4 @@
-package com.flydeer.common.enums;
+package com.flydeer.controller.enums;
 
 /**
  * Required user auth level for an endpoint.

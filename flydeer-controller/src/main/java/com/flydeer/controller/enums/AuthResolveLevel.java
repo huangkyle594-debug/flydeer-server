@@ -1,4 +1,4 @@
-package com.flydeer.common.enums;
+package com.flydeer.controller.enums;
 
 public enum AuthResolveLevel {
     NONE,
