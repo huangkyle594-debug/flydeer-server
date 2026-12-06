@@ -1,6 +1,6 @@
-package com.flydeer.repository.mysql.option.user;
+package com.flydeer.service.options.user;
 
-import com.flydeer.repository.mysql.option.Options;
+import com.flydeer.service.options.Options;
 
 public class UserOptions extends Options<UserOption> {
     public static UserOptions option() {
@@ -34,6 +34,16 @@ public class UserOptions extends Options<UserOption> {
         return contains(UserOption.WITH_DELEGATOR_IDS);
     }
 
+    public UserOptions withApprovalDelegatorIds() {
+        add(UserOption.WITH_APPROVAL_DELEGATOR_IDS);
+        return this;
+    }
+
+    public Boolean hasWithApprovalDelegatorIds() {
+        return contains(UserOption.WITH_APPROVAL_DELEGATOR_IDS);
+    }
+
+
     public UserOptions loginUsePhone() {
         add(UserOption.LOGIN_USE_PHONE);
         return this;
@@ -41,14 +51,5 @@ public class UserOptions extends Options<UserOption> {
 
     public Boolean hasLoginUsePhone() {
         return contains(UserOption.LOGIN_USE_PHONE);
-    }
-
-    public UserOptions delegated() {
-        add(UserOption.DELEGATED);
-        return this;
-    }
-
-    public Boolean hasDelegated() {
-        return contains(UserOption.DELEGATED);
     }
 }

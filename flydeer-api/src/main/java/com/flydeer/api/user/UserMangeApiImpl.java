@@ -4,10 +4,7 @@ import com.flydeer.api.user.mapping.AuthorizationMapping;
 import com.flydeer.common.exception.auth.NeedVerifyException;
 import com.flydeer.common.exception.auth.SmsVerifyException;
 import com.flydeer.common.exception.auth.TokenIssueException;
-import com.flydeer.common.exception.business.BindPhoneExceedException;
-import com.flydeer.common.exception.business.PhoneChannelOperateException;
-import com.flydeer.common.exception.business.UserInvalidException;
-import com.flydeer.common.exception.business.UserNotFoundException;
+import com.flydeer.common.exception.business.*;
 import com.flydeer.contract.common.request.ApiRequest;
 import com.flydeer.contract.user.UserMangeApi;
 import com.flydeer.contract.user.enums.UserVerifiedStatusEnum;
@@ -16,9 +13,9 @@ import com.flydeer.contract.user.request.UpdateUserNameRequest;
 import com.flydeer.contract.user.vo.JwtTokenVO;
 import com.flydeer.contract.user.vo.UserProfileVO;
 import com.flydeer.repository.mysql.dto.UserInfoDTO;
-import com.flydeer.repository.mysql.option.user.UserOptions;
 import com.flydeer.service.oauth.JwtTokenService;
 import com.flydeer.service.oauth.model.AccessTokenClaims;
+import com.flydeer.service.options.user.UserOptions;
 import com.flydeer.service.sms.SmsVerifyService;
 import com.flydeer.service.user.UserService;
 import jakarta.validation.Valid;
@@ -41,7 +38,7 @@ public class UserMangeApiImpl implements UserMangeApi {
             user.getId(),
             user.getChannel(),
             user.getName(),
-            user.getVerified() != null && user.getVerified() == 1,
+            isVerified(user),
             user.getPhone());
     }
 
@@ -55,9 +52,8 @@ public class UserMangeApiImpl implements UserMangeApi {
 
     @Override
     public JwtTokenVO bindPhone(@Valid BindPhoneRequest request)
-        throws UserNotFoundException, SmsVerifyException,
-        BindPhoneExceedException, PhoneChannelOperateException, UserInvalidException, NeedVerifyException,
-        TokenIssueException {
+        throws UserNotFoundException, SmsVerifyException, BindPhoneExceedException, PhoneChannelOperateException,
+        UserInvalidException, NeedVerifyException, TokenIssueException, PhoneAlreadyBindException {
         smsVerifyService.checkVerifyCode(request.getPhone(), request.getCode());
         UserInfoDTO user = userService.bindPhone(request.getUserId(), request.getPhone());
         return AuthorizationMapping.INSTANCE.jwtToken(
@@ -70,7 +66,6 @@ public class UserMangeApiImpl implements UserMangeApi {
     }
 
     private static boolean isVerified(UserInfoDTO user) {
-        return user.getVerified() != null
-            && user.getVerified().equals(UserVerifiedStatusEnum.VERIFIED.getCode());
+        return UserVerifiedStatusEnum.VERIFIED.getCode().equals(user.getVerified());
     }
 }

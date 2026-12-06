@@ -6,12 +6,13 @@ import com.flydeer.repository.mysql.entity.UserDelegateEntity;
 import com.flydeer.repository.mysql.entity.UserDelegateEntityExample;
 import com.flydeer.repository.mysql.mapper.UserDelegateMapper;
 import com.flydeer.repository.mysql.mapping.UserDelegateMapping;
-import com.flydeer.repository.mysql.option.user.UserOptions;
 import lombok.AllArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Repository;
+import org.springframework.util.CollectionUtils;
 
 import java.util.List;
+import java.util.Objects;
 
 @Repository
 @AllArgsConstructor
@@ -19,23 +20,35 @@ public class UserDelegateRepository {
 
     private final UserDelegateMapper userDelegateMapper;
 
-    public List<UserDelegateDTO> queryDelegate(Long userId, List<String> status, UserOptions options) {
+    public List<UserDelegateDTO> selectDelegators(Long userId) {
+        return selectDelegators(userId, null);
+    }
+
+    public List<UserDelegateDTO> selectDelegators(Long userId, List<String> status) {
         UserDelegateEntityExample example = new UserDelegateEntityExample();
         UserDelegateEntityExample.Criteria criteria = example.createCriteria();
-
-        if (options.hasDelegated()) {
-            criteria.andDelegatedIdEqualTo(userId);
-        } else {
-            criteria.andDelegatorIdEqualTo(userId);
-        }
+        criteria.andDelegatorIdEqualTo(userId);
         if (status != null) {
             criteria.andStatusIn(status);
         }
-
         return userDelegateMapper.selectByExample(example).stream().map(UserDelegateMapping.INSTANCE::toDto).toList();
     }
 
-    public UserDelegateDTO queryDelegate(Long delegatorId, Long delegatedId, String status) {
+    public List<UserDelegateDTO> selectDelegatees(Long userId) {
+        return selectDelegatees(userId, null);
+    }
+
+    public List<UserDelegateDTO> selectDelegatees(Long userId, List<String> status) {
+        UserDelegateEntityExample example = new UserDelegateEntityExample();
+        UserDelegateEntityExample.Criteria criteria = example.createCriteria();
+        criteria.andDelegatedIdEqualTo(userId);
+        if (status != null) {
+            criteria.andStatusIn(status);
+        }
+        return userDelegateMapper.selectByExample(example).stream().map(UserDelegateMapping.INSTANCE::toDto).toList();
+    }
+
+    public UserDelegateDTO selectDelegation(Long delegatorId, Long delegatedId, String status) {
         UserDelegateEntityExample example = new UserDelegateEntityExample();
         UserDelegateEntityExample.Criteria criteria = example.createCriteria()
             .andDelegatorIdEqualTo(delegatorId)
@@ -50,34 +63,40 @@ public class UserDelegateRepository {
         return UserDelegateMapping.INSTANCE.toDto(rows.getFirst());
     }
 
-    public void delegate(UserDelegateDTO dto) {
-        UserDelegateEntity entity = UserDelegateMapping.INSTANCE.dto2entity(dto);
+    public void insertDelegation(Long delegatorId, Long delegatedId) {
+        UserDelegateDTO insert = new UserDelegateDTO();
+        insert.setDelegatorId(delegatorId);
+        insert.setDelegatedId(delegatedId);
+        insert.setStatus(DelegateStatusEnum.PENDING.name());
+        UserDelegateEntity entity = UserDelegateMapping.INSTANCE.dto2entity(insert);
         userDelegateMapper.insertSelective(entity);
     }
 
-    public void update(UserDelegateDTO dto) {
-        UserDelegateEntity entity = UserDelegateMapping.INSTANCE.dto2entity(dto);
+    public void updateDelegation(Long id, DelegateStatusEnum status) {
+        UserDelegateDTO update = new UserDelegateDTO();
+        update.setId(id);
+        update.setStatus(status.name());
+        UserDelegateEntity entity = UserDelegateMapping.INSTANCE.dto2entity(update);
         userDelegateMapper.updateByPrimaryKeySelective(entity);
     }
 
-    /**
-     * Revoke PENDING/ACCEPTED relations where the user is either side.
-     */
-    public void revokeAllInvolving(Long userId) {
-        List<String> openStatuses = List.of(
-            DelegateStatusEnum.PENDING.name(),
-            DelegateStatusEnum.ACCEPTED.name());
+    public void updateByCondition(DelegateStatusEnum targetStatus,
+                                  Long delegatorId, Long delegatedId, List<String> status) {
         UserDelegateEntityExample example = new UserDelegateEntityExample();
-        example.createCriteria()
-            .andDelegatorIdEqualTo(userId)
-            .andStatusIn(openStatuses);
-        example.or()
-            .andDelegatedIdEqualTo(userId)
-            .andStatusIn(openStatuses);
+        UserDelegateEntityExample.Criteria criteria = example.createCriteria();
+        if (Objects.nonNull(delegatorId)) {
+            criteria.andDelegatorIdEqualTo(delegatorId);
+        }
+        if (Objects.nonNull(delegatedId)) {
+            criteria.andDelegatedIdEqualTo(delegatedId);
+        }
+        if (!CollectionUtils.isEmpty(status)) {
+            criteria.andStatusIn(status);
+        }
 
-        UserDelegateEntity row = new UserDelegateEntity();
-        row.setStatus(DelegateStatusEnum.REVOKE.name());
-        userDelegateMapper.updateByExampleSelective(row, example);
+        UserDelegateEntity target = new UserDelegateEntity();
+        target.setStatus(targetStatus.name());
+        userDelegateMapper.updateByExampleSelective(target, example);
     }
 
     /**

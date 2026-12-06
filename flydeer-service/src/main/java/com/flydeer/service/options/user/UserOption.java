@@ -1,4 +1,4 @@
-package com.flydeer.repository.mysql.option.user;
+package com.flydeer.service.options.user;
 
 public enum UserOption {
 
@@ -7,6 +7,8 @@ public enum UserOption {
     REQUIRE_VERIFY,
 
     WITH_DELEGATOR_IDS,
+
+    WITH_APPROVAL_DELEGATOR_IDS,
 
     LOGIN_USE_PHONE,
 

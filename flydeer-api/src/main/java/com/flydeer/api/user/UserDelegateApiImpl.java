@@ -12,7 +12,7 @@ import com.flydeer.contract.user.request.DelegateOperateRequest;
 import com.flydeer.contract.user.request.QueryDelegateRequest;
 import com.flydeer.contract.user.vo.DelegateVO;
 import com.flydeer.repository.mysql.dto.UserDelegateDTO;
-import com.flydeer.repository.mysql.option.user.UserOptions;
+import com.flydeer.service.options.user.UserOptions;
 import com.flydeer.service.user.UserDelegateService;
 import com.flydeer.service.user.UserService;
 import jakarta.validation.Valid;

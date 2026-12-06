@@ -8,7 +8,6 @@ import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.flydeer.repository.RepositoryApplication;
 import com.flydeer.service.sms.config.AliyunSmsConfig;
 import com.flydeer.service.sms.config.HuaweiSmsConfig;
 import com.flydeer.service.sms.config.TencentSmsConfig;
@@ -41,7 +40,7 @@ import java.util.TimeZone;
 @Configuration
 @EnableAsync
 @EnableTransactionManagement
-@ConfigurationPropertiesScan(basePackageClasses = {ServiceConfiguration.class, RepositoryApplication.class})
+@ConfigurationPropertiesScan(basePackageClasses = {ServiceConfiguration.class})
 public class ServiceConfiguration {
 
     @Bean("oauthRestClient")

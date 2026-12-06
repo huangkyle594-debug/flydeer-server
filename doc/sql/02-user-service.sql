@@ -1,5 +1,5 @@
 -- User service schema
--- user_info.id: application-assigned, starts at 10000000 with random step (not AUTO_INCREMENT)
+-- user_info.id: application-assigned snowflake (not AUTO_INCREMENT)
 -- user_delegate.id: internal AUTO_INCREMENT from 1, not exposed via API
 
 CREATE TABLE IF NOT EXISTS `user_info` (

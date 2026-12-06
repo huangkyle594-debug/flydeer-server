@@ -61,9 +61,8 @@ app:
     refresh-cookie-path: /api/v1/auth
     redirect-url: http://localhost:5173/oauth/callback
   id:
-    start: 10000000
-    step-min: 1
-    step-max: 99
+    worker-id: ${WORKER_ID:1}
+    epoch: 1704067200000
   sms:
     provider: mock
     aliyun:

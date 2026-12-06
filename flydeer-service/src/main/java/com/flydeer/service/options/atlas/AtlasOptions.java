@@ -1,6 +1,6 @@
-package com.flydeer.repository.mysql.option.atlas;
+package com.flydeer.service.options.atlas;
 
-import com.flydeer.repository.mysql.option.Options;
+import com.flydeer.service.options.Options;
 
 public class AtlasOptions extends Options<AtlasOption> {
     public static AtlasOptions option() {

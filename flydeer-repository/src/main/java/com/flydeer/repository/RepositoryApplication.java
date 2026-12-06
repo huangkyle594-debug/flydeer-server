@@ -1,6 +1,7 @@
 package com.flydeer.repository;
 
 import com.flydeer.contract.ContractApplication;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
@@ -11,4 +12,6 @@ import org.springframework.context.annotation.Import;
 @Configuration
 @Import(ContractApplication.class)
 @ComponentScan(basePackageClasses = RepositoryApplication.class)
-public class RepositoryApplication {}
+@ConfigurationPropertiesScan(basePackageClasses = RepositoryApplication.class)
+public class RepositoryApplication {
+}

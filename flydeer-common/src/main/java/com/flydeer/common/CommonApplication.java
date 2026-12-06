@@ -1,5 +1,7 @@
 package com.flydeer.common;
 
+import com.flydeer.common.config.PhoneConfig;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 
@@ -8,4 +10,6 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 @ComponentScan(basePackageClasses = CommonApplication.class)
-public class CommonApplication {}
+@EnableConfigurationProperties({PhoneConfig.class})
+public class CommonApplication {
+}

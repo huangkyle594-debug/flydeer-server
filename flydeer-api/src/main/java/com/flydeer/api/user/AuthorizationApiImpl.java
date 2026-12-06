@@ -12,7 +12,7 @@ import com.flydeer.contract.user.request.*;
 import com.flydeer.contract.user.vo.JwtTokenVO;
 import com.flydeer.contract.user.vo.OauthUrlVO;
 import com.flydeer.repository.mysql.dto.UserInfoDTO;
-import com.flydeer.repository.mysql.option.user.UserOptions;
+import com.flydeer.service.options.user.UserOptions;
 import com.flydeer.service.oauth.JwtTokenService;
 import com.flydeer.service.oauth.OauthService;
 import com.flydeer.service.oauth.model.AccessTokenClaims;

@@ -3,10 +3,7 @@ package com.flydeer.contract.user;
 import com.flydeer.common.exception.auth.NeedVerifyException;
 import com.flydeer.common.exception.auth.SmsVerifyException;
 import com.flydeer.common.exception.auth.TokenIssueException;
-import com.flydeer.common.exception.business.BindPhoneExceedException;
-import com.flydeer.common.exception.business.PhoneChannelOperateException;
-import com.flydeer.common.exception.business.UserInvalidException;
-import com.flydeer.common.exception.business.UserNotFoundException;
+import com.flydeer.common.exception.business.*;
 import com.flydeer.contract.common.request.ApiRequest;
 import com.flydeer.contract.user.request.BindPhoneRequest;
 import com.flydeer.contract.user.request.UpdateUserNameRequest;
@@ -25,7 +22,7 @@ public interface UserMangeApi {
 
     JwtTokenVO bindPhone(BindPhoneRequest request) throws UserNotFoundException, SmsVerifyException,
         UserInvalidException, BindPhoneExceedException, PhoneChannelOperateException, NeedVerifyException,
-        TokenIssueException;
+        TokenIssueException, PhoneAlreadyBindException;
 
     /**
      * Self-cancel: delete account + {@code UserDeletedEvent}.

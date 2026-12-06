@@ -47,6 +47,7 @@ public final class ErrorCodes {
 
     public static final int BUSINESS_LIMIT = 53000;
     public static final int PHONE_BIND_LIMIT = 53010;
+    public static final int PHONE_ALREADY_BIND = 53020;
 
     public static final int BAD_OPERATE = 60000;
     public static final int PHONE_CHANNEL_OPERATE = 61010;

@@ -6,10 +6,7 @@ import com.flydeer.common.exception.auth.NeedVerifyException;
 import com.flydeer.common.exception.auth.SmsSendException;
 import com.flydeer.common.exception.auth.SmsVerifyException;
 import com.flydeer.common.exception.auth.TokenIssueException;
-import com.flydeer.common.exception.business.BindPhoneExceedException;
-import com.flydeer.common.exception.business.PhoneChannelOperateException;
-import com.flydeer.common.exception.business.UserInvalidException;
-import com.flydeer.common.exception.business.UserNotFoundException;
+import com.flydeer.common.exception.business.*;
 import com.flydeer.common.exception.frequency.SmsFrequencyException;
 import com.flydeer.common.utils.IpUtils;
 import com.flydeer.contract.common.request.ApiRequest;
@@ -75,7 +72,7 @@ public class UserController {
         @RequestBody BindPhoneRequest request,
         HttpServletResponse response)
         throws UserNotFoundException, SmsVerifyException, UserInvalidException,
-        BindPhoneExceedException, PhoneChannelOperateException, NeedVerifyException, TokenIssueException {
+        BindPhoneExceedException, PhoneChannelOperateException, NeedVerifyException, TokenIssueException, PhoneAlreadyBindException {
 
         JwtTokenVO token = userMangeApi.bindPhone(request);
         authCookieUtils.writeRefreshCookie(response, token);

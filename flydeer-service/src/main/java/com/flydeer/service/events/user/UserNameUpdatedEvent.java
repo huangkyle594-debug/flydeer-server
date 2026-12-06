@@ -1,4 +1,4 @@
-package com.flydeer.service.user.event;
+package com.flydeer.service.events.user;
 
 /**
  * Published after a user display name is updated.
