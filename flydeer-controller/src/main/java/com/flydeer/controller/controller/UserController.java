@@ -1,7 +1,5 @@
 package com.flydeer.controller.controller;
 
-import com.flydeer.controller.enums.AuthRequiredLevel;
-import com.flydeer.controller.enums.AuthResolveLevel;
 import com.flydeer.common.exception.auth.NeedVerifyException;
 import com.flydeer.common.exception.auth.SmsSendException;
 import com.flydeer.common.exception.auth.SmsVerifyException;
@@ -19,6 +17,8 @@ import com.flydeer.contract.user.request.UpdateUserNameRequest;
 import com.flydeer.contract.user.vo.JwtTokenVO;
 import com.flydeer.contract.user.vo.UserProfileVO;
 import com.flydeer.controller.aop.AuthCheck;
+import com.flydeer.controller.enums.AuthRequiredLevel;
+import com.flydeer.controller.enums.AuthResolveLevel;
 import com.flydeer.controller.utils.AuthCookieUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -86,15 +86,6 @@ public class UserController {
         throws UserNotFoundException {
 
         userMangeApi.cancel(request);
-        authCookieUtils.clearRefreshCookie(response);
-        return ApiResult.ok();
-    }
-
-    @PostMapping("/me/logout")
-    public ApiResult<Void> logout(
-        @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.AUTHENTICATED) ApiRequest request,
-        HttpServletResponse response) {
-
         authCookieUtils.clearRefreshCookie(response);
         return ApiResult.ok();
     }
