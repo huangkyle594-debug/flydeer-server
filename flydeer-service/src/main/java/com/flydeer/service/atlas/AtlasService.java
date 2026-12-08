@@ -15,7 +15,7 @@ import com.flydeer.contract.atlas.request.AtlasQuery;
 import com.flydeer.contract.atlas.request.AtlasUpdateRequest;
 import com.flydeer.contract.common.request.PageRequest;
 import com.flydeer.repository.mysql.dto.AtlasDTO;
-import com.flydeer.service.options.atlas.AtlasOptions;
+import com.flydeer.repository.mysql.option.atlas.AtlasOptions;
 import com.flydeer.repository.mysql.repository.AtlasRepository;
 import com.flydeer.service.atlas.config.AtlasConfig;
 import com.flydeer.service.events.user.UserDeletedEvent;

@@ -1,4 +1,4 @@
-package com.flydeer.service.options.atlas;
+package com.flydeer.repository.mysql.option.atlas;
 
 public enum AtlasOption {
 
