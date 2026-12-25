@@ -57,30 +57,24 @@ app:
     send-interval-seconds: 60
     template-expire-minutes: 5
   user:
-    phone-hash-salt: change-me-phone-hash-salt!!
     admin-ids: []
-    ratelimit:
-      sms-interval: 60s
-      sms-daily-limit-per-phone: 20
-      sms-daily-limit-per-ip: 50
-      login-interval: 1s
+  phone:
+    phone-hash-salt: change-me-phone-hash-salt!!
   oauth:
     secret: change-me-oauth-state-hmac-secret!!
     timeout: 600000
-    oauth:
-      gitee:
-        client-id:
-        client-secret:
-        redirect-uri: http://127.0.0.1/api/v1/auth/gitee/callback
-        authorize-url: https://gitee.com/oauth/authorize
-        token-url: https://gitee.com/oauth/token
-        user-url: https://gitee.com/api/v5/user
-        scope: user_info
-      github:
-        client-id:
-        client-secret:
-        redirect-uri: http://127.0.0.1/api/v1/auth/github/callback
-        authorize-url: https://github.com/login/oauth/authorize
-        token-url: https://github.com/login/oauth/access_token
-        user-url: https://api.github.com/user
-        scope: read:user
+    callback-base-url: http://127.0.0.1
+    gitee:
+      client-id:
+      client-secret:
+      authorize-url: https://gitee.com/oauth/authorize
+      token-url: https://gitee.com/oauth/token
+      user-url: https://gitee.com/api/v5/user
+      scope: user_info
+    github:
+      client-id:
+      client-secret:
+      authorize-url: https://github.com/login/oauth/authorize
+      token-url: https://github.com/login/oauth/access_token
+      user-url: https://api.github.com/user
+      scope: read:user

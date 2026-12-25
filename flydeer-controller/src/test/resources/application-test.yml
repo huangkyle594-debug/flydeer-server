@@ -36,17 +36,26 @@ logging:
 app:
   jwt:
     secret: test-jwt-secret-key-at-least-32-bytes!!
-  user:
+  phone:
     phone-hash-salt: test-phone-hash-salt!!
   oauth:
     secret: test-oauth-state-hmac-secret!!
-    oauth:
-      gitee:
-        client-id: test-gitee-client-id
-        client-secret: test-gitee-client-secret
-      github:
-        client-id: test-github-client-id
-        client-secret: test-github-client-secret
+    timeout: 600000
+    callback-base-url: http://localhost:8080
+    gitee:
+      client-id: test-gitee-client-id
+      client-secret: test-gitee-client-secret
+      authorize-url: https://gitee.com/oauth/authorize
+      token-url: https://gitee.com/oauth/token
+      user-url: https://gitee.com/api/v5/user
+      scope: user_info
+    github:
+      client-id: test-github-client-id
+      client-secret: test-github-client-secret
+      authorize-url: https://github.com/login/oauth/authorize
+      token-url: https://github.com/login/oauth/access_token
+      user-url: https://api.github.com/user
+      scope: read:user
   atlas:
     preset-tags:
       - 流程

@@ -1,9 +1,10 @@
 package com.flydeer.service.oauth.exchanger;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.flydeer.service.oauth.config.GitOauthConfig;
+import com.flydeer.contract.user.enums.LoginChannelEnum;
 import com.flydeer.service.oauth.config.GithubOauthConfig;
 import com.flydeer.service.oauth.config.OauthConfig;
+import com.flydeer.service.oauth.config.OauthProviderConfig;
 import java.net.URI;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.MediaType;
@@ -11,9 +12,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.util.UriComponentsBuilder;
 
-@Component("GITHUB")
-public class GithubOauthExchanger extends GitOauthExchanger {
+@Component
+public class GithubOauthExchanger extends AbstractOauthExchanger {
 
     private final GithubOauthConfig githubOauthConfig;
 
@@ -27,12 +29,17 @@ public class GithubOauthExchanger extends GitOauthExchanger {
     }
 
     @Override
+    public LoginChannelEnum channel() {
+        return LoginChannelEnum.GITHUB;
+    }
+
+    @Override
     public String tokenBody(String code) {
         MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
         form.add("client_id", githubOauthConfig.getClientId());
         form.add("client_secret", githubOauthConfig.getClientSecret());
         form.add("code", code);
-        form.add("redirect_uri", githubOauthConfig.getRedirectUri());
+        form.add("redirect_uri", redirectUri());
         return restClient
                 .post()
                 .uri(URI.create(githubOauthConfig.getTokenUrl()))
@@ -45,9 +52,12 @@ public class GithubOauthExchanger extends GitOauthExchanger {
 
     @Override
     public String userBody(String accessToken) {
+        URI uri = UriComponentsBuilder.fromUriString(githubOauthConfig.getUserUrl())
+                .build()
+                .toUri();
         return restClient
                 .get()
-                .uri(URI.create(githubOauthConfig.getUserUrl()))
+                .uri(uri)
                 .header("Authorization", "Bearer " + accessToken)
                 .header("Accept", "application/vnd.github+json")
                 .retrieve()
@@ -55,7 +65,7 @@ public class GithubOauthExchanger extends GitOauthExchanger {
     }
 
     @Override
-    protected GitOauthConfig getGitOauthConfig() {
+    protected OauthProviderConfig getOauthProviderConfig() {
         return githubOauthConfig;
     }
 }

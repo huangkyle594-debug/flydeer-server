@@ -9,9 +9,9 @@ import com.flydeer.common.exception.auth.NeedLoginException;
 import com.flydeer.common.exception.auth.NeedVerifyException;
 import com.flydeer.common.exception.business.AtlasForbiddenException;
 import com.flydeer.common.exception.business.UserNotFoundException;
-import com.flydeer.common.exception.frequency.SmsFrequencyException;
 import com.flydeer.common.exception.request.DelegateSelfException;
 import com.flydeer.common.exception.request.GraphRevConflictException;
+import com.flydeer.common.exception.request.OauthProviderInvalidException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.junit.jupiter.api.BeforeEach;
@@ -78,10 +78,10 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    void rateLimitMapsTo429() throws Exception {
-        mockMvc.perform(post("/probe/sms-limit"))
-                .andExpect(status().isTooManyRequests())
-                .andExpect(jsonPath("$.code").value(ErrorCodes.SMS_RATE_LIMITED));
+    void oauthProviderInvalidMapsTo400() throws Exception {
+        mockMvc.perform(post("/probe/oauth-provider"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value(ErrorCodes.OAUTH_PROVIDER_INVALID));
     }
 
     @Test
@@ -136,9 +136,9 @@ class GlobalExceptionHandlerTest {
             throw new DelegateSelfException();
         }
 
-        @PostMapping("/probe/sms-limit")
-        void smsLimit() throws SmsFrequencyException {
-            throw new SmsFrequencyException();
+        @PostMapping("/probe/oauth-provider")
+        void oauthProvider() throws OauthProviderInvalidException {
+            throw new OauthProviderInvalidException();
         }
 
         @PostMapping("/probe/valid")

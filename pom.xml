@@ -32,7 +32,6 @@
         <mybatis-spring-boot.version>3.0.5</mybatis-spring-boot.version>
         <mybatis-generator.version>1.4.2</mybatis-generator.version>
         <pagehelper-spring-boot.version>2.1.1</pagehelper-spring-boot.version>
-        <spring-cloud.version>2025.0.3</spring-cloud.version>
         <jjwt.version>0.12.6</jjwt.version>
         <aliyun-dypnsapi.version>2.0.0</aliyun-dypnsapi.version>
         <tencentcloud-sms.version>3.2.18</tencentcloud-sms.version>
@@ -44,14 +43,6 @@
 
     <dependencyManagement>
         <dependencies>
-            <dependency>
-                <groupId>org.springframework.cloud</groupId>
-                <artifactId>spring-cloud-dependencies</artifactId>
-                <version>${spring-cloud.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-
             <dependency>
                 <groupId>com.flydeer</groupId>
                 <artifactId>flydeer-common</artifactId>

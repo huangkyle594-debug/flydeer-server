@@ -19,9 +19,6 @@ public class SmsLoginRequest extends ApiRequest {
     @NotBlank(message = "验证码不能为空")
     private String code;
 
-    @NotBlank(message = "ip解析失败")
-    private String ip;
-
     public SmsLoginRequest(ApiRequest auth) {
         super(auth);
     }

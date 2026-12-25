@@ -16,9 +16,6 @@ public class SendSmsCodeRequest extends ApiRequest {
     @Pattern(regexp = "^1\\d{10}$", message = "手机号格式有误")
     private String phone;
 
-    @NotBlank(message = "ip解析失败")
-    private String ip;
-
     public SendSmsCodeRequest(ApiRequest auth) {
         super(auth);
     }

@@ -33,18 +33,18 @@ app:
     sign-name:
     template-code:
   user:
-    phone-hash-salt: change-me-phone-hash-salt!!
     admin-ids: []
+  phone:
+    phone-hash-salt: change-me-phone-hash-salt!!
   oauth:
     secret: change-me-oauth-state-hmac-secret!!
-    oauth:
-      gitee:
-        client-id:
-        client-secret:
-        redirect-uri: https://api.example.com/api/v1/auth/gitee/callback
-      github:
-        client-id:
-        client-secret:
-        redirect-uri: https://api.example.com/api/v1/auth/github/callback
+    timeout: 600000
+    callback-base-url: https://api.example.com
+    gitee:
+      client-id:
+      client-secret:
+    github:
+      client-id:
+      client-secret:
   common:
-    notice: "网站建设中，个人备案无法提供用户登录功能，登陆组件仅为演示"
+    notice: "网站建设中，个人备案无法提供用户登录功能，登录组件仅为演示"

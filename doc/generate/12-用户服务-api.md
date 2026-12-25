@@ -116,8 +116,8 @@ Controller 通过参数注解 `@AuthCheck` 解析身份：
 
 - **路由**：`POST /api/v1/auth/sms/send`
 - **鉴权**：匿名
-- **逻辑**：校验手机号 → 按手机号 / IP 限流 → 发送（或 Mock）验证码
-- **注意**：`ip` 由服务端注入，客户端不要也不必传；频控触发时 HTTP 多为 **429**
+- **逻辑**：校验手机号 → 发送（或 Mock）验证码
+- **注意**：客户端只需提交手机号
 
 **Request Body**
 
@@ -147,7 +147,7 @@ curl -X POST http://localhost:8080/api/v1/auth/sms/send \
 
 - **路由**：`POST /api/v1/auth/sms/login`
 - **鉴权**：匿名
-- **逻辑**：登录频控 → 校验验证码 → 按手机号登录或注册 → 签发 Token → `Set-Cookie` Refresh → JSON 返回 Access
+- **逻辑**：校验验证码 → 按手机号登录或注册 → 签发 Token → `Set-Cookie` Refresh → JSON 返回 Access
 - **注意**：保存响应中的 `accessToken`；确保后续跨域请求 `credentials` 能带上 Cookie
 
 **Request Body**
@@ -179,11 +179,11 @@ curl -X POST http://localhost:8080/api/v1/auth/sms/login \
 
 ### 2.3 获取 OAuth 授权 URL
 
-- **路由**：`GET /api/v1/auth/{provider}/authorize`
+- **路由**：`GET /api/v1/auth/oauth/{provider}/authorize`
 - **鉴权**：匿名
 - **路径参数**：`provider` = `gitee` \| `github`
 - **逻辑**：生成带签名 state 的第三方授权链接
-- **注意**：非法 provider 会在枚举转换时失败；需先在服务端配好对应 client-id / secret / redirect
+- **注意**：非法 provider 返回 `10101`；需先在服务端配好对应 client-id / secret，以及 `app.oauth.callback-base-url`
 
 **Response `data`**
 
@@ -194,7 +194,7 @@ curl -X POST http://localhost:8080/api/v1/auth/sms/login \
 ```
 
 ```bash
-curl 'http://localhost:8080/api/v1/auth/gitee/authorize'
+curl 'http://localhost:8080/api/v1/auth/oauth/gitee/authorize'
 ```
 
 **前端用法**：拿到 `authorizeUrl` 后 `window.location.href = authorizeUrl`。
@@ -203,14 +203,14 @@ curl 'http://localhost:8080/api/v1/auth/gitee/authorize'
 
 ### 2.4 OAuth 回调（浏览器跳转，非 JSON API）
 
-- **路由**：`GET /api/v1/auth/{provider}/callback`
+- **路由**：`GET /api/v1/auth/oauth/{provider}/callback`
 - **鉴权**：匿名
 - **Query**：`code`、`state`（由第三方带回）
-- **逻辑**：校验 state → 换取用户信息 → 登录或注册 → 写 Refresh Cookie → **302** 到前端回调页，并附加 `accessToken`
+- **逻辑**：校验 state → 换取用户信息 → 登录或注册 → 写 Refresh Cookie → **302** 到前端回调页，Access Token 放在 URL fragment
 - **注意**：
   - 此接口给浏览器用，不要当 XHR/JSON 接口调
-  - 跳转形如：`{AUTH_FRONTEND_REDIRECT}?accessToken=...`（若 redirect 已有 `?` 则用 `&`）
-  - 前端页应立即持久化 Token 并清理 query
+  - 跳转形如：`{AUTH_FRONTEND_REDIRECT}#accessToken=...`
+  - fragment 不会发给服务器。前端页应从 `location.hash` 读取 Token，持久化后立刻清掉 hash
 
 ---
 
@@ -303,7 +303,7 @@ curl -X POST http://localhost:8080/api/v1/user/me/name \
 
 - **路由**：`POST /api/v1/user/me/phone/send`
 - **鉴权**：已登录
-- **逻辑**：与登录发码相同（限流 + 短信），用于 OAuth 用户绑定流程
+- **逻辑**：与登录发码相同，用于 OAuth 用户绑定流程
 - **注意**：手机号渠道用户最终绑定时会被拒绝，发码阶段仍可能发出
 
 **Request Body**
@@ -546,8 +546,8 @@ curl -X POST http://localhost:8080/api/v1/admin/atlas/approve \
 |---|---|---|---|---|
 | 发登录短信 | POST | `/api/v1/auth/sms/send` | 否 | 否 |
 | 短信登录 | POST | `/api/v1/auth/sms/login` | 否 | 写 |
-| OAuth 授权 URL | GET | `/api/v1/auth/{gitee\|github}/authorize` | 否 | 否 |
-| OAuth 回调 | GET | `/api/v1/auth/{provider}/callback` | 否（浏览器） | 写 |
+| OAuth 授权 URL | GET | `/api/v1/auth/oauth/{gitee\|github}/authorize` | 否 | 否 |
+| OAuth 回调 | GET | `/api/v1/auth/oauth/{provider}/callback` | 否（浏览器） | 写 |
 | 刷新 | POST | `/api/v1/auth/refresh` | 否 | 读/写 |
 | 登出 | POST | `/api/v1/auth/logout` | 否 | 清 |
 | 我的资料 | GET | `/api/v1/user/me` | 是 | 否 |

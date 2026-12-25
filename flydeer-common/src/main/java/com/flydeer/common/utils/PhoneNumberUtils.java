@@ -21,6 +21,9 @@ public class PhoneNumberUtils {
      * SHA-256 hex (lowercase) of {@code phone + salt}.
      */
     public static String hashPhone(String phone, String salt) {
+        if (!StringUtils.hasText(salt)) {
+            throw new IllegalStateException("phone hash salt is blank");
+        }
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             byte[] hash = digest.digest((phone + salt).getBytes(StandardCharsets.UTF_8));

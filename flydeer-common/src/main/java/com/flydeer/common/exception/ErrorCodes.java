@@ -27,6 +27,8 @@ public final class ErrorCodes {
     public static final int UNSUPPORTED_MEDIA_TYPE = 10005;
     public static final int METHOD_NOT_ALLOWED = 10006;
 
+    public static final int OAUTH_PROVIDER_INVALID = 10101;
+
     public static final int DELEGATE_RELATION_REQUIRED = 10301;
 
     public static final int GRAPH_CONTENT_TOO_LARGE = 10501;
@@ -74,8 +76,6 @@ public final class ErrorCodes {
 
     // --- 6xxxx rate limit ---
     public static final int RATE_LIMITED = 60000;
-    public static final int SMS_RATE_LIMITED = 60101;
-    public static final int LOGIN_RATE_LIMITED = 60102;
 
     // --- 7xxxx dependency ---
     public static final int DEPENDENCY_FAILED = 70000;

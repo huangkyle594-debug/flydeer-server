@@ -23,6 +23,7 @@ import java.util.List;
 import lombok.AllArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -65,6 +66,7 @@ public class UserService {
         return user;
     }
 
+    @Transactional
     public UserInfoDTO loginOrRegisterPhone(String phone) throws UserInvalidException {
         String phoneHash = PhoneNumberUtils.hashPhone(phone, phoneConfig.getPhoneHashSalt());
         UserInfoDTO exist = userInfoRepository.selectByChannelAndUid(LoginChannelEnum.PHONE, phoneHash);
@@ -72,9 +74,14 @@ public class UserService {
             ensureActive(exist);
             return exist;
         }
-        return userInfoRepository.insertByPhone(phone);
+        try {
+            return userInfoRepository.insertByPhone(phone);
+        } catch (DataIntegrityViolationException ex) {
+            return requireExisting(LoginChannelEnum.PHONE, phoneHash);
+        }
     }
 
+    @Transactional
     public UserInfoDTO loginOrRegisterOauth(LoginChannelEnum channel, OauthUserRecord info)
             throws UserInvalidException {
         UserInfoDTO exist = userInfoRepository.selectByChannelAndUid(channel, info.channelUid());
@@ -82,7 +89,20 @@ public class UserService {
             ensureActive(exist);
             return exist;
         }
-        return userInfoRepository.insertByOauth(channel, info.channelUid(), info.username());
+        try {
+            return userInfoRepository.insertByOauth(channel, info.channelUid(), info.username());
+        } catch (DataIntegrityViolationException ex) {
+            return requireExisting(channel, info.channelUid());
+        }
+    }
+
+    private UserInfoDTO requireExisting(LoginChannelEnum channel, String channelUid) throws UserInvalidException {
+        UserInfoDTO exist = userInfoRepository.selectByChannelAndUid(channel, channelUid);
+        if (exist == null) {
+            throw new IllegalStateException("user missing after unique constraint conflict");
+        }
+        ensureActive(exist);
+        return exist;
     }
 
     /**

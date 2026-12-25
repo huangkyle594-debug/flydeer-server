@@ -41,7 +41,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,refresh
+        include: health,info
   endpoint:
     health:
       show-details: when_authorized
@@ -102,36 +102,30 @@ app:
       valid-time-seconds: 300
       template-expire-minutes: 5
   user:
-    phone-hash-salt: change-me-phone-hash-salt!!
     admin-ids: [ ]
-    ratelimit:
-      sms-interval: 60s
-      sms-daily-limit-per-phone: 20
-      sms-daily-limit-per-ip: 50
-      login-interval: 1s
+  phone:
+    phone-hash-salt: change-me-phone-hash-salt!!
   oauth:
     secret: change-me-oauth-state-hmac-secret!!
     timeout: 600000
-    oauth:
-      gitee:
-        client-id:
-        client-secret:
-        redirect-uri: http://localhost:8080/api/v1/auth/gitee/callback
-        authorize-url: https://gitee.com/oauth/authorize
-        token-url: https://gitee.com/oauth/token
-        user-url: https://gitee.com/api/v5/user
-        scope: user_info
-      github:
-        client-id:
-        client-secret:
-        redirect-uri: http://localhost:8080/api/v1/auth/github/callback
-        authorize-url: https://github.com/login/oauth/authorize
-        token-url: https://github.com/login/oauth/access_token
-        user-url: https://api.github.com/user
-        scope: read:user
+    callback-base-url: http://localhost:8080
+    gitee:
+      client-id:
+      client-secret:
+      authorize-url: https://gitee.com/oauth/authorize
+      token-url: https://gitee.com/oauth/token
+      user-url: https://gitee.com/api/v5/user
+      scope: user_info
+    github:
+      client-id:
+      client-secret:
+      authorize-url: https://github.com/login/oauth/authorize
+      token-url: https://github.com/login/oauth/access_token
+      user-url: https://api.github.com/user
+      scope: read:user
 
   common:
-    notice: "网站建设中，个人备案无法提供用户登录功能，登陆组件仅为演示"
+    notice: "网站建设中，个人备案无法提供用户登录功能，登录组件仅为演示"
   graph:
     max-content-bytes: 2097152
     max-batch-bytes: 8388608

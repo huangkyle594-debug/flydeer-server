@@ -12,7 +12,7 @@ import lombok.Setter;
 @NoArgsConstructor
 public class OauthLoginRequest extends ApiRequest {
 
-    @NotNull(message = "未知登陆渠道")
+    @NotNull(message = "未知登录渠道")
     private LoginChannelEnum channel;
 
     public OauthLoginRequest(ApiRequest auth) {

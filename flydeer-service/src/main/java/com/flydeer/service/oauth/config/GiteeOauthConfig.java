@@ -7,4 +7,4 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @Getter
 @Setter
 @ConfigurationProperties(prefix = "app.oauth.gitee")
-public class GiteeOauthConfig extends GitOauthConfig {}
+public class GiteeOauthConfig extends OauthProviderConfig {}
