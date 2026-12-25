@@ -1,5 +1,6 @@
 package com.flydeer.api.admin;
 
+import com.flydeer.api.atlas.mapping.AtlasListMapping;
 import com.flydeer.api.atlas.mapping.AtlasVoMapper;
 import com.flydeer.common.exception.business.AtlasForbiddenException;
 import com.flydeer.common.exception.business.AtlasNotFoundException;
@@ -9,6 +10,7 @@ import com.flydeer.common.exception.request.AtlasApproveException;
 import com.flydeer.contract.admin.AdminApi;
 import com.flydeer.contract.admin.request.DisableUserRequest;
 import com.flydeer.contract.atlas.request.AtlasIdRequest;
+import com.flydeer.contract.atlas.request.AtlasListRequest;
 import com.flydeer.contract.atlas.request.AtlasQuery;
 import com.flydeer.contract.atlas.vo.AtlasVO;
 import com.flydeer.contract.common.request.PageRequest;
@@ -31,12 +33,13 @@ public class AdminApiImpl implements AdminApi {
 
     @Override
     public void disableUser(@Valid DisableUserRequest request) throws UserNotFoundException {
-        userService.disableUser(request.getOperatorId());
+        userService.disableUser(request.getUserIdToDisable());
     }
 
     @Override
-    public PageVO<AtlasVO> pagePendingAtlases(@Valid PageRequest<AtlasQuery> request) {
-        PageInfo<AtlasDTO> pageInfo = atlasService.pagePending(request);
+    public PageVO<AtlasVO> pagePendingAtlases(@Valid AtlasListRequest request) {
+        PageRequest<AtlasQuery> pageRequest = AtlasListMapping.toPageRequest(request);
+        PageInfo<AtlasDTO> pageInfo = atlasService.pagePending(pageRequest);
         List<AtlasVO> items = pageInfo.getList().stream()
                 .map(dto -> AtlasVoMapper.toVO(dto, request.getAllUserIds()))
                 .toList();

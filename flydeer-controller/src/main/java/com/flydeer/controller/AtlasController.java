@@ -7,18 +7,25 @@ import com.flydeer.common.exception.request.AtlasPublishException;
 import com.flydeer.contract.atlas.AtlasApi;
 import com.flydeer.contract.atlas.request.AtlasCreateRequest;
 import com.flydeer.contract.atlas.request.AtlasIdRequest;
-import com.flydeer.contract.atlas.request.AtlasQuery;
+import com.flydeer.contract.atlas.request.AtlasListRequest;
 import com.flydeer.contract.atlas.request.AtlasUpdateRequest;
 import com.flydeer.contract.atlas.vo.AtlasVO;
-import com.flydeer.contract.common.request.PageRequest;
 import com.flydeer.contract.common.response.ApiResult;
 import com.flydeer.contract.common.vo.PageVO;
 import com.flydeer.controller.web.AuthCheck;
 import com.flydeer.controller.web.AuthRequiredLevel;
 import com.flydeer.controller.web.AuthResolveLevel;
+import jakarta.validation.Valid;
 import java.util.List;
 import lombok.AllArgsConstructor;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @AllArgsConstructor
@@ -27,22 +34,10 @@ public class AtlasController {
 
     private final AtlasApi atlasApi;
 
-    @PostMapping("/query")
+    @GetMapping
     public ApiResult<PageVO<AtlasVO>> list(
-            @AuthCheck(resolve = AuthResolveLevel.DELEGATE) @RequestBody(required = false)
-                    PageRequest<AtlasQuery> request)
-            throws NeedLoginException {
-
+            @AuthCheck(resolve = AuthResolveLevel.DELEGATE) @Valid AtlasListRequest request) throws NeedLoginException {
         return ApiResult.ok(atlasApi.pageQuery(request));
-    }
-
-    @PostMapping("/detail")
-    public ApiResult<AtlasVO> detail(
-            @AuthCheck(resolve = AuthResolveLevel.DELEGATE) @RequestBody AtlasIdRequest request)
-            throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException,
-                    AtlasNotPublishedException {
-
-        return ApiResult.ok(atlasApi.getAtlas(request));
     }
 
     @GetMapping("/tags")
@@ -50,40 +45,52 @@ public class AtlasController {
         return ApiResult.ok(atlasApi.listTags());
     }
 
-    @PostMapping("/create")
+    @GetMapping("/{atlasId}")
+    public ApiResult<AtlasVO> detail(
+            @AuthCheck(resolve = AuthResolveLevel.DELEGATE) AtlasIdRequest request,
+            @PathVariable("atlasId") Long atlasId)
+            throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException,
+                    AtlasNotPublishedException {
+        request.setAtlasId(atlasId);
+        return ApiResult.ok(atlasApi.getAtlas(request));
+    }
+
+    @PostMapping
     public ApiResult<AtlasVO> create(
-            @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.VERIFIED) @RequestBody
+            @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.VERIFIED) @Valid @RequestBody
                     AtlasCreateRequest request)
             throws UserNotFoundException, UserInvalidException {
-
         return ApiResult.ok(atlasApi.createAtlas(request));
     }
 
-    @PostMapping("/update")
+    @PatchMapping("/{atlasId}")
     public ApiResult<AtlasVO> update(
             @AuthCheck(resolve = AuthResolveLevel.DELEGATE, required = AuthRequiredLevel.VERIFIED) @RequestBody
-                    AtlasUpdateRequest request)
+                    AtlasUpdateRequest request,
+            @PathVariable("atlasId") Long atlasId)
             throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException {
-
+        request.setAtlasId(atlasId);
         return ApiResult.ok(atlasApi.updateAtlas(request));
     }
 
-    @PostMapping("/submit-review")
+    @PostMapping("/{atlasId}/review-submissions")
     public ApiResult<Void> submitReview(
-            @AuthCheck(resolve = AuthResolveLevel.DELEGATE, required = AuthRequiredLevel.VERIFIED) @RequestBody
-                    AtlasIdRequest request)
+            @AuthCheck(resolve = AuthResolveLevel.DELEGATE, required = AuthRequiredLevel.VERIFIED)
+                    AtlasIdRequest request,
+            @PathVariable("atlasId") Long atlasId)
             throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException, AtlasPublishException {
-
+        request.setAtlasId(atlasId);
         atlasApi.submitReview(request);
         return ApiResult.ok();
     }
 
-    @PostMapping("/delete")
+    @DeleteMapping("/{atlasId}")
     public ApiResult<Void> delete(
-            @AuthCheck(resolve = AuthResolveLevel.DELEGATE, required = AuthRequiredLevel.VERIFIED) @RequestBody
-                    AtlasIdRequest request)
+            @AuthCheck(resolve = AuthResolveLevel.DELEGATE, required = AuthRequiredLevel.VERIFIED)
+                    AtlasIdRequest request,
+            @PathVariable("atlasId") Long atlasId)
             throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException {
-
+        request.setAtlasId(atlasId);
         atlasApi.deleteAtlas(request);
         return ApiResult.ok();
     }

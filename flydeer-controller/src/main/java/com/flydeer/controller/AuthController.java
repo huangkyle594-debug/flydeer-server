@@ -30,6 +30,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import lombok.AllArgsConstructor;
 import org.springframework.util.StringUtils;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -46,13 +47,13 @@ public class AuthController {
     private final AuthorizationApi authorizationApi;
     private final AuthCookieSupport authCookieSupport;
 
-    @PostMapping("/sms/send")
+    @PostMapping("/sms/codes")
     public ApiResult<Void> sendSms(@AuthCheck @RequestBody SendSmsCodeRequest request) throws SmsSendException {
         authorizationApi.sendSmsCode(request);
         return ApiResult.ok();
     }
 
-    @PostMapping("/sms/login")
+    @PostMapping("/sms/sessions")
     public ApiResult<JwtTokenVO> smsLogin(@AuthCheck @RequestBody SmsLoginRequest request, HttpServletResponse response)
             throws SmsVerifyException, UserInvalidException, TokenIssueException {
         JwtTokenVO tokens = authorizationApi.loginBySms(request);
@@ -60,7 +61,7 @@ public class AuthController {
         return ApiResult.ok(tokens.clearRefreshToken());
     }
 
-    @GetMapping("/oauth/{provider}/authorize")
+    @GetMapping("/oauth/{provider}")
     public ApiResult<OauthUrlVO> authorize(@AuthCheck ApiRequest apiRequest, @PathVariable("provider") String provider)
             throws OauthProviderInvalidException, OauthUrlBuildException {
         OauthLoginRequest request = new OauthLoginRequest(apiRequest);
@@ -86,7 +87,7 @@ public class AuthController {
         response.sendRedirect(authCookieSupport.buildOauthSuccessRedirect(tokens.getAccessToken()));
     }
 
-    @PostMapping("/refresh")
+    @PostMapping("/sessions/refresh")
     public ApiResult<JwtTokenVO> refresh(
             @AuthCheck ApiRequest apiRequest, HttpServletRequest request, HttpServletResponse response)
             throws RefreshTokenParseException, UserNotFoundException, UserInvalidException, NeedLoginException,
@@ -102,7 +103,7 @@ public class AuthController {
         return ApiResult.ok(tokens.clearRefreshToken());
     }
 
-    @PostMapping("/logout")
+    @DeleteMapping("/sessions/current")
     public ApiResult<Void> logout(HttpServletResponse response) {
         authorizationApi.logout();
         authCookieSupport.clearRefreshCookie(response);

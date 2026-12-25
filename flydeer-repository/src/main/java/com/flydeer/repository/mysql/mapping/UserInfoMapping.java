@@ -11,7 +11,6 @@ public interface UserInfoMapping {
 
     UserInfoMapping INSTANCE = Mappers.getMapper(UserInfoMapping.class);
 
-    @Mapping(target = "delegatorIds", expression = "java(new java.util.ArrayList<>())")
     UserInfoDTO toDto(UserInfoEntity entity);
 
     @Mapping(target = "createdAt", ignore = true)

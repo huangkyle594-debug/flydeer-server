@@ -4,7 +4,7 @@ import com.flydeer.contract.user.vo.DelegateVO;
 import com.flydeer.repository.mysql.dto.UserDelegateDTO;
 import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
+import java.time.ZoneId;
 import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
@@ -19,6 +19,6 @@ public interface UserDelegateMapping {
     List<DelegateVO> toVOList(List<UserDelegateDTO> dtos);
 
     default Instant map(LocalDateTime value) {
-        return value == null ? null : value.toInstant(ZoneOffset.UTC);
+        return value == null ? null : value.atZone(ZoneId.systemDefault()).toInstant();
     }
 }

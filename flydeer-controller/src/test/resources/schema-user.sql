@@ -6,6 +6,8 @@ CREATE TABLE IF NOT EXISTS `user_info` (
     `phone_hash`   VARCHAR(64)  NULL,
     `verified`     TINYINT      NOT NULL DEFAULT 0,
     `name`         VARCHAR(64)  NOT NULL DEFAULT '',
+    `avatar_url`   VARCHAR(512) NULL,
+    `bio`          VARCHAR(200) NULL,
     `status`       TINYINT      NOT NULL DEFAULT 1,
     `created_at`   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_at`   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,

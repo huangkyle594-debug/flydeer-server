@@ -9,13 +9,9 @@ import com.flydeer.common.exception.auth.NeedLoginException;
 import com.flydeer.common.exception.auth.NeedVerifyException;
 import com.flydeer.common.exception.business.UserInvalidException;
 import com.flydeer.contract.common.request.ApiRequest;
-import com.flydeer.contract.user.enums.DelegateRelationEnum;
-import com.flydeer.contract.user.enums.DelegateStatusEnum;
-import com.flydeer.repository.mysql.dto.UserDelegateDTO;
-import com.flydeer.service.auth.jwt.AccessTokenClaims;
-import com.flydeer.service.auth.jwt.JwtTokenService;
-import com.flydeer.service.user.UserDelegateService;
-import com.flydeer.service.user.config.UserConfig;
+import com.flydeer.contract.user.AuthContextApi;
+import com.flydeer.contract.user.AuthTokenApi;
+import com.flydeer.contract.user.vo.AccessTokenContext;
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.lang.reflect.Constructor;
@@ -28,6 +24,8 @@ import org.springframework.http.server.ServletServerHttpRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StreamUtils;
 import org.springframework.util.StringUtils;
+import org.springframework.validation.DataBinder;
+import org.springframework.web.bind.ServletRequestDataBinder;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.support.WebDataBinderFactory;
 import org.springframework.web.context.request.NativeWebRequest;
@@ -36,27 +34,24 @@ import org.springframework.web.method.support.ModelAndViewContainer;
 
 /**
  * Resolves {@link ApiRequest} (and subclasses) annotated with {@link AuthCheck}.
- * When {@link RequestBody} is also present, deserializes the HTTP body first, then fills auth fields.
+ * JSON body is used when {@link RequestBody} is present; otherwise query parameters are bound.
  */
 @Component
 public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
 
-    private final JwtTokenService jwtTokenService;
-    private final UserDelegateService userDelegateService;
+    private final AuthTokenApi authTokenApi;
+    private final AuthContextApi authContextApi;
     private final AuthCookieSupport authCookieSupport;
-    private final UserConfig userConfig;
     private final ObjectMapper objectMapper;
 
     public AuthArgumentResolver(
-            JwtTokenService jwtTokenService,
-            UserDelegateService userDelegateService,
+            AuthTokenApi authTokenApi,
+            AuthContextApi authContextApi,
             AuthCookieSupport authCookieSupport,
-            UserConfig userConfig,
             ObjectMapper objectMapper) {
-        this.jwtTokenService = jwtTokenService;
-        this.userDelegateService = userDelegateService;
+        this.authTokenApi = authTokenApi;
+        this.authContextApi = authContextApi;
         this.authCookieSupport = authCookieSupport;
-        this.userConfig = userConfig;
         this.objectMapper = objectMapper;
     }
 
@@ -72,19 +67,17 @@ public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
             ModelAndViewContainer mavContainer,
             NativeWebRequest webRequest,
             WebDataBinderFactory binderFactory)
-            throws AccessTokenParseException, NeedLoginException, NeedVerifyException, NeedAdminException,
-                    UserInvalidException {
+            throws Exception {
 
         AuthCheck authCheck = parameter.getParameterAnnotation(AuthCheck.class);
         if (authCheck == null) {
             throw new IllegalStateException("@AuthCheck required");
         }
 
-        ApiRequest apiRequest = resolveBody(parameter, webRequest);
+        ApiRequest apiRequest = resolveInput(parameter, webRequest, binderFactory);
         HttpServletRequest httpRequest = webRequest.getNativeRequest(HttpServletRequest.class);
-        AccessTokenClaims claims = resolveClaims(authCheck.resolve(), httpRequest);
+        AccessTokenContext claims = resolveClaims(authCheck.resolve(), httpRequest);
         enforceRequired(authCheck.required(), claims);
-        // Always overwrite client-supplied auth fields.
         clearAuthFields(apiRequest);
         if (claims != null) {
             fillRequest(apiRequest, claims, authCheck.resolve());
@@ -92,15 +85,28 @@ public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
         return apiRequest;
     }
 
+    private ApiRequest resolveInput(
+            MethodParameter parameter, NativeWebRequest webRequest, WebDataBinderFactory binderFactory)
+            throws Exception {
+        if (parameter.getParameterAnnotation(RequestBody.class) != null) {
+            return resolveBody(parameter, webRequest);
+        }
+        ApiRequest apiRequest = createEmpty(parameter.getParameterType());
+        HttpServletRequest httpRequest = webRequest.getNativeRequest(HttpServletRequest.class);
+        if (httpRequest != null && binderFactory != null) {
+            DataBinder binder = binderFactory.createBinder(webRequest, apiRequest, "request");
+            if (binder instanceof ServletRequestDataBinder servletBinder) {
+                servletBinder.bind(httpRequest);
+            }
+        }
+        return apiRequest;
+    }
+
     private ApiRequest resolveBody(MethodParameter parameter, NativeWebRequest webRequest) {
         RequestBody requestBody = parameter.getParameterAnnotation(RequestBody.class);
-        if (requestBody == null) {
-            return createEmpty(parameter.getParameterType());
-        }
-
         HttpServletRequest httpRequest = webRequest.getNativeRequest(HttpServletRequest.class);
         if (httpRequest == null) {
-            if (requestBody.required()) {
+            if (requestBody != null && requestBody.required()) {
                 throw missingBody(parameter);
             }
             return createEmpty(parameter.getParameterType());
@@ -115,7 +121,7 @@ public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
         }
 
         if (bodyBytes.length == 0) {
-            if (requestBody.required()) {
+            if (requestBody != null && requestBody.required()) {
                 throw missingBody(parameter, new ServletServerHttpRequest(httpRequest));
             }
             return createEmpty(parameter.getParameterType());
@@ -126,7 +132,7 @@ public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
             JavaType javaType = objectMapper.constructType(parameter.getGenericParameterType());
             ApiRequest parsed = objectMapper.readValue(bodyBytes, javaType);
             if (parsed == null) {
-                if (requestBody.required()) {
+                if (requestBody != null && requestBody.required()) {
                     throw missingBody(parameter, inputMessage);
                 }
                 return createEmpty(parameter.getParameterType());
@@ -167,11 +173,11 @@ public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
     private void clearAuthFields(ApiRequest apiRequest) {
         apiRequest.setUserId(null);
         apiRequest.setVerified(false);
-        apiRequest.setName(null);
+        apiRequest.setDisplayName(null);
         apiRequest.setAllUserIds(null);
     }
 
-    private AccessTokenClaims resolveClaims(AuthResolveLevel resolveLevel, HttpServletRequest httpRequest)
+    private AccessTokenContext resolveClaims(AuthResolveLevel resolveLevel, HttpServletRequest httpRequest)
             throws AccessTokenParseException {
         if (resolveLevel == AuthResolveLevel.NONE || httpRequest == null) {
             return null;
@@ -180,10 +186,10 @@ public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
         if (!StringUtils.hasText(token)) {
             return null;
         }
-        return jwtTokenService.parseAccessToken(token);
+        return authTokenApi.parseAccessToken(token);
     }
 
-    private void enforceRequired(AuthRequiredLevel required, AccessTokenClaims claims)
+    private void enforceRequired(AuthRequiredLevel required, AccessTokenContext claims)
             throws NeedLoginException, NeedVerifyException, NeedAdminException, UserInvalidException {
 
         if (required == AuthRequiredLevel.ANONYMOUS) {
@@ -192,38 +198,30 @@ public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
         if (claims == null) {
             throw new NeedLoginException();
         }
-        // status comes from JWT; disable takes effect after access token expires / refresh.
         if (!claims.active()) {
             throw new UserInvalidException();
         }
-        if (required == AuthRequiredLevel.VERIFIED && !claims.isVerified()) {
+        if (required == AuthRequiredLevel.VERIFIED && !claims.verified()) {
             throw new NeedVerifyException();
         }
-        if (required == AuthRequiredLevel.ADMIN && !userConfig.isAdmin(claims.getUserId())) {
+        if (required == AuthRequiredLevel.ADMIN && !authContextApi.isAdmin(claims.userId())) {
             throw new NeedAdminException();
         }
     }
 
-    private void fillRequest(ApiRequest apiRequest, AccessTokenClaims claims, AuthResolveLevel resolveLevel) {
-        apiRequest.setUserId(claims.getUserId());
-        apiRequest.setVerified(claims.isVerified());
-        apiRequest.setName(claims.getName());
+    private void fillRequest(ApiRequest apiRequest, AccessTokenContext claims, AuthResolveLevel resolveLevel) {
+        apiRequest.setUserId(claims.userId());
+        apiRequest.setVerified(claims.verified());
+        apiRequest.setDisplayName(claims.name());
 
         if (resolveLevel == AuthResolveLevel.SELF) {
-            apiRequest.setAllUserIds(List.of(claims.getUserId()));
+            apiRequest.setAllUserIds(List.of(claims.userId()));
             return;
         }
         if (resolveLevel == AuthResolveLevel.DELEGATE) {
-            List<Long> delegatedIds = userDelegateService
-                    .queryDelegations(
-                            claims.getUserId(),
-                            List.of(DelegateStatusEnum.ACCEPTED.name()),
-                            DelegateRelationEnum.DELEGATOR)
-                    .stream()
-                    .map(UserDelegateDTO::getDelegatedId)
-                    .toList();
+            List<Long> delegatedIds = authContextApi.listAcceptedDelegatedIds(claims.userId());
             List<Long> allUserIds = new ArrayList<>(delegatedIds.size() + 1);
-            allUserIds.add(claims.getUserId());
+            allUserIds.add(claims.userId());
             allUserIds.addAll(delegatedIds);
             apiRequest.setAllUserIds(allUserIds);
         }

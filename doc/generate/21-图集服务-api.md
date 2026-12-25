@@ -7,9 +7,9 @@
 
 **Base URL（本地默认）**：`http://localhost:8080`  
 **用户侧前缀**：`/api/v1/struct-mind/atlases`  
-**管理端前缀**：`/api/v1/admin/atlas`
+**管理端前缀**：`/api/v1/admin/atlases`
 
-> 风格：除标签列表为 **GET** 外，其余均为 **POST**，业务参数放在 JSON Body。
+> 风格：REST。列表 / 详情 / 标签用 GET；创建用 POST；部分更新用 PATCH；删除用 DELETE。路径中的图集 ID 覆盖请求体同名字段。
 
 ---
 
@@ -42,9 +42,10 @@
 
 | 接口 | `required` | `resolve` | 说明 |
 |---|---|---|---|
-| 列表 `query` | 匿名（可选 Token） | `DELEGATE` | 有 Token 时解析 `userId` / `allUserIds`；`CREATED`/`MANAGED` 必须登录 |
+| 列表 | 匿名（可选 Token） | `DELEGATE` | 有 Token 时解析 `userId` / `allUserIds`；`CREATED`/`MANAGED` 必须登录 |
 | 标签 `tags` | 匿名 | — | 无鉴权 |
-| 创建 `create` | `VERIFIED` | `SELF` | 未登录 401；未实名 403 |
+| 详情 | 匿名（可选 Token） | `DELEGATE` | 可见规则与列表一致 |
+| 创建 | `VERIFIED` | `SELF` | 未登录 401；未实名 403 |
 | 更新 / 提交审核 / 删除 | `VERIFIED` | `DELEGATE` | `authorId` 须在 `allUserIds` 内，否则无权 |
 | 管理端待审 / 批准 | `ADMIN` | `SELF` | 用户 ID ∈ `app.user.admin-ids` |
 
@@ -126,19 +127,20 @@ DRAFT  --提交审核-->  PENDING  --管理员批准-->  PUBLISHED
 
 | 方法 | 路径 | 鉴权 | 说明 |
 |---|---|---|---|
-| POST | `/api/v1/struct-mind/atlases/query` | 匿名（可选 Token） | 分页列表 |
+| GET | `/api/v1/struct-mind/atlases` | 匿名（可选 Token） | 分页列表 |
 | GET | `/api/v1/struct-mind/atlases/tags` | 匿名 | 预置标签 |
-| POST | `/api/v1/struct-mind/atlases/create` | 已实名 | 新建（`DRAFT`） |
-| POST | `/api/v1/struct-mind/atlases/update` | 已实名 + 可编辑 | 更新元信息 |
-| POST | `/api/v1/struct-mind/atlases/submit-review` | 已实名 + 可编辑 | 提交审核 |
-| POST | `/api/v1/struct-mind/atlases/delete` | 已实名 + 可编辑 | 删除图集 |
+| GET | `/api/v1/struct-mind/atlases/{atlasId}` | 匿名（可选 Token） | 详情 |
+| POST | `/api/v1/struct-mind/atlases` | 已实名 | 新建（`DRAFT`） |
+| PATCH | `/api/v1/struct-mind/atlases/{atlasId}` | 已实名 + 可编辑 | 更新元信息 |
+| POST | `/api/v1/struct-mind/atlases/{atlasId}/review-submissions` | 已实名 + 可编辑 | 提交审核 |
+| DELETE | `/api/v1/struct-mind/atlases/{atlasId}` | 已实名 + 可编辑 | 删除图集 |
 
 ### 2.2 管理端
 
 | 方法 | 路径 | 鉴权 | 说明 |
 |---|---|---|---|
-| POST | `/api/v1/admin/atlas/pending` | ADMIN | 待发布列表 |
-| POST | `/api/v1/admin/atlas/approve` | ADMIN | 批准发布 |
+| GET | `/api/v1/admin/atlases` | ADMIN | 待发布列表 |
+| POST | `/api/v1/admin/atlases/{atlasId}/approval` | ADMIN | 批准发布 |
 
 ---
 
@@ -146,36 +148,21 @@ DRAFT  --提交审核-->  PENDING  --管理员批准-->  PUBLISHED
 
 ### 3.1 图集列表
 
-- **路由**：`POST /api/v1/struct-mind/atlases/query`
+- **路由**：`GET /api/v1/struct-mind/atlases`
 - **鉴权**：匿名；`scope=CREATED` / `MANAGED` 时必须登录，否则 **401**（`20001`）
-- **Body**：`PageRequest`；`query` 建议始终传入（可为空对象）
+- **Query**：扁平查询参数
 
-**Request Body**
+**Query**
 
 | 字段 | 类型 | 必填 | 说明 |
 |---|---|---|---|
-| `query` | object | 是（校验） | 查询条件 |
-| `query.keyword` | string | 否 | 模糊匹配 `name` / `description` / `author_name` |
-| `query.scope` | string | 否 | `PUBLISHED` \| `CREATED` \| `MANAGED`；省略按公开列表 |
-| `query.tags` | string[] | 否 | 命中**任一**标签（`JSON_OVERLAPS`） |
+| `keyword` | string | 否 | 模糊匹配 `name` / `description` / `author_name` |
+| `scope` | string | 否 | `PUBLISHED` \| `CREATED` \| `MANAGED`；省略按公开列表 |
+| `tags` | string[] | 否 | 可重复。命中**任一**标签（`JSON_OVERLAPS`） |
 | `page` | int | 否 | 默认 1 |
 | `pageSize` | int | 否 | 默认 10 |
 | `orderBy` | string | 否 | 默认 `id` |
 | `isAsc` | boolean | 否 | 默认 `true` |
-
-```json
-{
-  "query": {
-    "keyword": "",
-    "scope": "CREATED",
-    "tags": ["安全", "计算机"]
-  },
-  "page": 1,
-  "pageSize": 10,
-  "orderBy": "updated_at",
-  "isAsc": false
-}
-```
 
 **Response `data`**：`PageVO<AtlasVO>`
 
@@ -205,10 +192,8 @@ DRAFT  --提交审核-->  PENDING  --管理员批准-->  PUBLISHED
 ```
 
 ```bash
-curl -X POST http://localhost:8080/api/v1/struct-mind/atlases/query \
-  -H 'Authorization: Bearer <accessToken>' \
-  -H 'Content-Type: application/json' \
-  -d '{"query":{"scope":"CREATED"},"page":1,"pageSize":10,"orderBy":"updated_at","isAsc":false}'
+curl 'http://localhost:8080/api/v1/struct-mind/atlases?scope=CREATED&page=1&pageSize=10&orderBy=updated_at&isAsc=false' \
+  -H 'Authorization: Bearer <accessToken>'
 ```
 
 ---
@@ -229,9 +214,24 @@ curl http://localhost:8080/api/v1/struct-mind/atlases/tags
 
 ---
 
-### 3.3 新建图集
+### 3.3 图集详情
 
-- **路由**：`POST /api/v1/struct-mind/atlases/create`
+- **路由**：`GET /api/v1/struct-mind/atlases/{atlasId}`
+- **鉴权**：匿名（可选 Token）；未发布图集仅作者 / 代理人 / 管理员可读
+- **逻辑**：按可见规则返回单条 `AtlasVO`
+
+**Response `data`**：`AtlasVO`
+
+```bash
+curl http://localhost:8080/api/v1/struct-mind/atlases/1 \
+  -H 'Authorization: Bearer <accessToken>'
+```
+
+---
+
+### 3.4 新建图集
+
+- **路由**：`POST /api/v1/struct-mind/atlases`
 - **鉴权**：已实名（`VERIFIED`）
 - **逻辑**：`status=DRAFT`、`visible=0`；`authorId` / `authorName` 取自 Token（`userId` / `name`）
 
@@ -254,7 +254,7 @@ curl http://localhost:8080/api/v1/struct-mind/atlases/tags
 **Response `data`**：`AtlasVO`
 
 ```bash
-curl -X POST http://localhost:8080/api/v1/struct-mind/atlases/create \
+curl -X POST http://localhost:8080/api/v1/struct-mind/atlases \
   -H 'Authorization: Bearer <accessToken>' \
   -H 'Content-Type: application/json' \
   -d '{"name":"我的架构笔记","description":"分层与边界","tags":["架构","入门"]}'
@@ -262,9 +262,9 @@ curl -X POST http://localhost:8080/api/v1/struct-mind/atlases/create \
 
 ---
 
-### 3.4 更新图集
+### 3.5 更新图集
 
-- **路由**：`POST /api/v1/struct-mind/atlases/update`
+- **路由**：`PATCH /api/v1/struct-mind/atlases/{atlasId}`
 - **鉴权**：已实名，且 `authorId ∈ allUserIds`
 - **逻辑**：部分更新；`tags` 传入且非空时为全量替换；未传任何可更新字段则直接返回现有数据
 
@@ -272,14 +272,12 @@ curl -X POST http://localhost:8080/api/v1/struct-mind/atlases/create \
 
 | 字段 | 类型 | 必填 | 规则 |
 |---|---|---|---|
-| `atlasId` | number | 是 | 图集 ID |
 | `name` | string | 否 | 有文本才更新，≤ 64 |
 | `description` | string | 否 | 有文本才更新，≤ 500 |
 | `tags` | string[] | 否 | 非空列表时全量替换 |
 
 ```json
 {
-  "atlasId": 1,
   "name": "密码学基础脉络（修订）",
   "description": "补充证书链说明",
   "tags": ["安全", "计算机", "进阶"]
@@ -289,56 +287,44 @@ curl -X POST http://localhost:8080/api/v1/struct-mind/atlases/create \
 **Response `data`**：`AtlasVO`
 
 ```bash
-curl -X POST http://localhost:8080/api/v1/struct-mind/atlases/update \
+curl -X PATCH http://localhost:8080/api/v1/struct-mind/atlases/1 \
   -H 'Authorization: Bearer <accessToken>' \
   -H 'Content-Type: application/json' \
-  -d '{"atlasId":1,"name":"密码学基础脉络（修订）","tags":["安全","计算机","进阶"]}'
+  -d '{"name":"密码学基础脉络（修订）","tags":["安全","计算机","进阶"]}'
 ```
 
 ---
 
-### 3.5 提交审核
+### 3.6 提交审核
 
-- **路由**：`POST /api/v1/struct-mind/atlases/submit-review`
+- **路由**：`POST /api/v1/struct-mind/atlases/{atlasId}/review-submissions`
 - **鉴权**：已实名，且可编辑
 - **逻辑**：仅 `DRAFT` → `PENDING`；其它状态 → `40401`
 
-**Request Body**
-
-```json
-{ "atlasId": 1 }
-```
+**路径参数**：`atlasId`。无请求体。
 
 **Response `data`**：`null`
 
 ```bash
-curl -X POST http://localhost:8080/api/v1/struct-mind/atlases/submit-review \
-  -H 'Authorization: Bearer <accessToken>' \
-  -H 'Content-Type: application/json' \
-  -d '{"atlasId":1}'
+curl -X POST http://localhost:8080/api/v1/struct-mind/atlases/1/review-submissions \
+  -H 'Authorization: Bearer <accessToken>'
 ```
 
 ---
 
-### 3.6 删除图集
+### 3.7 删除图集
 
-- **路由**：`POST /api/v1/struct-mind/atlases/delete`
+- **路由**：`DELETE /api/v1/struct-mind/atlases/{atlasId}`
 - **鉴权**：已实名，且可编辑
 - **逻辑**：删除图集行；下属图由 Graph 服务按 `atlasId` 清理（本期不级联）
 
-**Request Body**
-
-```json
-{ "atlasId": 1 }
-```
+**路径参数**：`atlasId`。无请求体。
 
 **Response `data`**：`null`
 
 ```bash
-curl -X POST http://localhost:8080/api/v1/struct-mind/atlases/delete \
-  -H 'Authorization: Bearer <accessToken>' \
-  -H 'Content-Type: application/json' \
-  -d '{"atlasId":1}'
+curl -X DELETE http://localhost:8080/api/v1/struct-mind/atlases/1 \
+  -H 'Authorization: Bearer <accessToken>'
 ```
 
 ---
@@ -349,53 +335,33 @@ curl -X POST http://localhost:8080/api/v1/struct-mind/atlases/delete \
 
 ### 4.1 待发布列表
 
-- **路由**：`POST /api/v1/admin/atlas/pending`
+- **路由**：`GET /api/v1/admin/atlases`
 - **逻辑**：分页查询 `status=PENDING`（不受 `visible` 限制）；可附带 `keyword` / `tags` / 分页参数
 - **注意**：服务端强制 `status=PENDING`
 
-**Request Body**（可省略）
-
-```json
-{
-  "query": {
-    "keyword": "架构"
-  },
-  "page": 1,
-  "pageSize": 20,
-  "orderBy": "updated_at",
-  "isAsc": false
-}
-```
+**Query**（均可选）：`keyword`、`tags`、`page`、`pageSize`、`orderBy`、`isAsc`
 
 **Response `data`**：`PageVO<AtlasVO>`
 
 ```bash
-curl -X POST http://localhost:8080/api/v1/admin/atlas/pending \
-  -H 'Authorization: Bearer <adminAccessToken>' \
-  -H 'Content-Type: application/json' \
-  -d '{"page":1,"pageSize":20,"orderBy":"updated_at","isAsc":false}'
+curl 'http://localhost:8080/api/v1/admin/atlases?page=1&pageSize=20&orderBy=updated_at&isAsc=false' \
+  -H 'Authorization: Bearer <adminAccessToken>'
 ```
 
 ---
 
 ### 4.2 批准发布
 
-- **路由**：`POST /api/v1/admin/atlas/approve`
+- **路由**：`POST /api/v1/admin/atlases/{atlasId}/approval`
 - **逻辑**：仅 `PENDING` → `PUBLISHED`，并置 `visible=1`；非待审 → `40402`
 
-**Request Body**
-
-```json
-{ "atlasId": 1 }
-```
+**路径参数**：`atlasId`。无请求体。
 
 **Response `data`**：`null`
 
 ```bash
-curl -X POST http://localhost:8080/api/v1/admin/atlas/approve \
-  -H 'Authorization: Bearer <adminAccessToken>' \
-  -H 'Content-Type: application/json' \
-  -d '{"atlasId":1}'
+curl -X POST http://localhost:8080/api/v1/admin/atlases/1/approval \
+  -H 'Authorization: Bearer <adminAccessToken>'
 ```
 
 ---

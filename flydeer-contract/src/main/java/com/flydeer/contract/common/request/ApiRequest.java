@@ -17,8 +17,8 @@ public class ApiRequest {
 
     private boolean verified;
 
-    /** Display name from Access Token claims. */
-    private String name;
+    /** Display name from Access Token claims. Distinct from resource {@code name} fields. */
+    private String displayName;
 
     private List<Long> allUserIds;
 
@@ -28,7 +28,7 @@ public class ApiRequest {
         }
         this.userId = auth.userId;
         this.verified = auth.verified;
-        this.name = auth.name;
+        this.displayName = auth.displayName;
         this.allUserIds = auth.allUserIds;
     }
 }

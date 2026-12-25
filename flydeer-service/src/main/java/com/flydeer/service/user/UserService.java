@@ -1,24 +1,22 @@
 package com.flydeer.service.user;
 
 import com.flydeer.common.config.PhoneConfig;
-import com.flydeer.common.constants.UserConstants;
 import com.flydeer.common.exception.auth.NeedVerifyException;
 import com.flydeer.common.exception.business.*;
+import com.flydeer.common.exception.request.BadRequestException;
 import com.flydeer.common.utils.PhoneNumberUtils;
 import com.flydeer.common.utils.TextUtils;
-import com.flydeer.contract.user.enums.DelegateStatusEnum;
 import com.flydeer.contract.user.enums.LoginChannelEnum;
 import com.flydeer.contract.user.enums.UserStatusEnum;
 import com.flydeer.contract.user.enums.UserVerifiedStatusEnum;
-import com.flydeer.repository.mysql.dto.UserDelegateDTO;
 import com.flydeer.repository.mysql.dto.UserInfoDTO;
-import com.flydeer.repository.mysql.repository.UserDelegateRepository;
 import com.flydeer.repository.mysql.repository.UserInfoRepository;
 import com.flydeer.service.events.user.UserDeletedEvent;
 import com.flydeer.service.events.user.UserDisabledEvent;
 import com.flydeer.service.events.user.UserNameUpdatedEvent;
 import com.flydeer.service.oauth.model.OauthUserRecord;
 import com.flydeer.service.options.user.UserOptions;
+import com.flydeer.service.user.config.UserConfig;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -33,15 +31,11 @@ public class UserService {
 
     private final UserInfoRepository userInfoRepository;
 
-    private final UserDelegateRepository userDelegateRepository;
-
     private final PhoneConfig phoneConfig;
 
-    private final ApplicationEventPublisher eventPublisher;
+    private final UserConfig userConfig;
 
-    public UserInfoDTO queryUser(Long userId) throws UserNotFoundException, UserInvalidException, NeedVerifyException {
-        return queryUser(userId, UserOptions.option());
-    }
+    private final ApplicationEventPublisher eventPublisher;
 
     public UserInfoDTO queryUser(Long userId, UserOptions options)
             throws UserInvalidException, UserNotFoundException, NeedVerifyException {
@@ -54,14 +48,6 @@ public class UserService {
         }
         if (options.hasRequireVerify()) {
             ensureVerify(user);
-        }
-        if (options.hasWithDelegatorIds() || options.hasWithApprovalDelegatorIds()) {
-            List<String> status =
-                    options.hasWithApprovalDelegatorIds() ? List.of(DelegateStatusEnum.ACCEPTED.name()) : null;
-            List<Long> delegatedIds = userDelegateRepository.selectDelegators(userId, status).stream()
-                    .map(UserDelegateDTO::getDelegatedId)
-                    .toList();
-            user.setDelegatorIds(delegatedIds);
         }
         return user;
     }
@@ -90,7 +76,12 @@ public class UserService {
             return exist;
         }
         try {
-            return userInfoRepository.insertByOauth(channel, info.channelUid(), info.username());
+            return userInfoRepository.insertByOauth(
+                    channel,
+                    info.channelUid(),
+                    TextUtils.trimText(info.username(), userConfig.getMaxNameLength()),
+                    clipOrDrop(info.avatarUrl(), userConfig.getMaxAvatarUrlLength()),
+                    clipOrDrop(info.bio(), userConfig.getMaxBioLength()));
         } catch (DataIntegrityViolationException ex) {
             return requireExisting(channel, info.channelUid());
         }
@@ -106,25 +97,47 @@ public class UserService {
     }
 
     /**
-     * Update display name and publish {@link UserNameUpdatedEvent}.
-     * Side effects (e.g. denormalized name sync) are handled by async listeners.
+     * Partial profile update. Null fields stay unchanged. Name change publishes {@link UserNameUpdatedEvent}.
      */
     @Transactional
-    public UserInfoDTO updateUserName(Long userId, String userName)
-            throws UserNotFoundException, UserInvalidException, NeedVerifyException {
+    public UserInfoDTO updateProfile(Long userId, String name, String avatarUrl, String bio)
+            throws UserNotFoundException, UserInvalidException, NeedVerifyException, BadRequestException {
         UserInfoDTO user =
                 queryUser(userId, UserOptions.option().requireActive().requireVerify());
-        String oldName = user.getName();
-        String name = TextUtils.trimText(userName, UserConstants.MAX_USER_NAME_LENGTH);
         UserInfoDTO dto = new UserInfoDTO();
         dto.setId(userId);
-        dto.setName(name);
+        boolean changed = false;
+
+        if (name != null) {
+            String normalized = normalizeName(name);
+            if (!normalized.equals(user.getName())) {
+                String oldName = user.getName();
+                dto.setName(normalized);
+                user.setName(normalized);
+                eventPublisher.publishEvent(new UserNameUpdatedEvent(userId, oldName, normalized));
+            }
+            changed = true;
+        }
+        if (avatarUrl != null) {
+            String normalized = normalizeAvatarUrl(avatarUrl);
+            dto.setAvatarUrl(normalized);
+            user.setAvatarUrl(normalized);
+            changed = true;
+        }
+        if (bio != null) {
+            String normalized = normalizeBio(bio);
+            dto.setBio(normalized);
+            user.setBio(normalized);
+            changed = true;
+        }
+        if (!changed) {
+            throw new BadRequestException("至少需要更新一个资料字段");
+        }
         userInfoRepository.update(dto);
-        user.setName(name);
-        eventPublisher.publishEvent(new UserNameUpdatedEvent(userId, oldName, name));
         return user;
     }
 
+    @Transactional
     public UserInfoDTO bindPhone(Long userId, String phone)
             throws UserNotFoundException, PhoneChannelOperateException, BindPhoneExceedException, UserInvalidException,
                     NeedVerifyException, PhoneAlreadyBindException {
@@ -205,5 +218,49 @@ public class UserService {
         if (LoginChannelEnum.PHONE.name().equals(channel)) {
             throw new PhoneChannelOperateException();
         }
+    }
+
+    private String normalizeName(String name) throws BadRequestException {
+        if (StringUtils.isBlank(name)) {
+            throw new BadRequestException("用户名称不能为空");
+        }
+        String trimmed = name.trim();
+        if (trimmed.length() > userConfig.getMaxNameLength()) {
+            throw new BadRequestException("用户名称最多" + userConfig.getMaxNameLength() + "个字符");
+        }
+        return trimmed;
+    }
+
+    private String normalizeAvatarUrl(String avatarUrl) throws BadRequestException {
+        if (StringUtils.isBlank(avatarUrl)) {
+            return "";
+        }
+        String trimmed = avatarUrl.trim();
+        if (trimmed.length() > userConfig.getMaxAvatarUrlLength()) {
+            throw new BadRequestException("头像地址最多" + userConfig.getMaxAvatarUrlLength() + "个字符");
+        }
+        if (!trimmed.startsWith("https://") && !trimmed.startsWith("http://")) {
+            throw new BadRequestException("头像地址必须是 http 或 https URL");
+        }
+        return trimmed;
+    }
+
+    private String normalizeBio(String bio) throws BadRequestException {
+        if (StringUtils.isBlank(bio)) {
+            return "";
+        }
+        String trimmed = bio.trim();
+        if (trimmed.length() > userConfig.getMaxBioLength()) {
+            throw new BadRequestException("个人简介最多" + userConfig.getMaxBioLength() + "个字符");
+        }
+        return trimmed;
+    }
+
+    private static String clipOrDrop(String text, int maxLength) {
+        if (StringUtils.isBlank(text)) {
+            return null;
+        }
+        String trimmed = text.trim();
+        return trimmed.length() > maxLength ? null : trimmed;
     }
 }

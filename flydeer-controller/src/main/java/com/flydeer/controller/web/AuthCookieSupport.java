@@ -1,7 +1,7 @@
 package com.flydeer.controller.web;
 
+import com.flydeer.common.config.JwtTokenConfig;
 import com.flydeer.contract.user.vo.JwtTokenVO;
-import com.flydeer.service.auth.config.JwtTokenConfig;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

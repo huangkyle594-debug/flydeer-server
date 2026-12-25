@@ -19,14 +19,15 @@ public class UserDelegateRepository {
 
     private final UserDelegateMapper userDelegateMapper;
 
-    public List<UserDelegateDTO> selectDelegators(Long userId) {
-        return selectDelegators(userId, null);
+    public UserDelegateDTO selectById(Long id) {
+        UserDelegateEntity entity = userDelegateMapper.selectByPrimaryKey(id);
+        return entity == null ? null : UserDelegateMapping.INSTANCE.toDto(entity);
     }
 
-    public List<UserDelegateDTO> selectDelegators(Long userId, List<String> status) {
+    public List<UserDelegateDTO> listByDelegatorId(Long delegatorId, List<String> status) {
         UserDelegateEntityExample example = new UserDelegateEntityExample();
         UserDelegateEntityExample.Criteria criteria = example.createCriteria();
-        criteria.andDelegatorIdEqualTo(userId);
+        criteria.andDelegatorIdEqualTo(delegatorId);
         if (status != null) {
             criteria.andStatusIn(status);
         }
@@ -35,14 +36,10 @@ public class UserDelegateRepository {
                 .toList();
     }
 
-    public List<UserDelegateDTO> selectDelegatees(Long userId) {
-        return selectDelegatees(userId, null);
-    }
-
-    public List<UserDelegateDTO> selectDelegatees(Long userId, List<String> status) {
+    public List<UserDelegateDTO> listByDelegatedId(Long delegatedId, List<String> status) {
         UserDelegateEntityExample example = new UserDelegateEntityExample();
         UserDelegateEntityExample.Criteria criteria = example.createCriteria();
-        criteria.andDelegatedIdEqualTo(userId);
+        criteria.andDelegatedIdEqualTo(delegatedId);
         if (status != null) {
             criteria.andStatusIn(status);
         }
@@ -65,13 +62,15 @@ public class UserDelegateRepository {
         return UserDelegateMapping.INSTANCE.toDto(rows.getFirst());
     }
 
-    public void insertDelegation(Long delegatorId, Long delegatedId) {
+    public UserDelegateDTO insertDelegation(Long delegatorId, Long delegatedId) {
         UserDelegateDTO insert = new UserDelegateDTO();
         insert.setDelegatorId(delegatorId);
         insert.setDelegatedId(delegatedId);
         insert.setStatus(DelegateStatusEnum.PENDING.name());
         UserDelegateEntity entity = UserDelegateMapping.INSTANCE.dto2entity(insert);
         userDelegateMapper.insertSelective(entity);
+        insert.setId(entity.getId());
+        return insert;
     }
 
     public void updateDelegation(Long id, DelegateStatusEnum status) {

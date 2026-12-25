@@ -2,10 +2,10 @@
 
 > 承接 [`doc/21-图集服务-api.md`](../doc/21-图集服务-api.md) 中「图（Graph）CRUD 另文约定」的留白，给出图服务的接口列表、语义、数据模型与技术选型。
 > 节点体系的设计前提见 [`doc-plan/06-nodes.md`](./06-nodes.md)；工作区的保存与目录交互见 [`doc-plan/04-workplace-up.md`](./04-workplace-up.md)。
-> **接口风格对齐已实现的图集服务**（`doc/21`）：统一响应信封、Bearer 鉴权、除个别读接口外一律 POST + JSON Body。
+> **接口风格对齐已实现的图集服务**（`doc/21`）：统一响应信封、Bearer 鉴权、REST 资源路径。路径中的 `atlasId` / `graphId` 覆盖请求体同名字段。
 
 **Base URL（本地默认）**：`http://localhost:8080`
-**本服务前缀**：`/api/v1/struct-mind/graphs`
+**本服务前缀**：`/api/v1/struct-mind`
 
 ---
 
@@ -307,14 +307,14 @@ COMMENT ON COLUMN struct_mind_graph.rev             IS '内容版本号，乐观
 
 | # | 方法 | 路径 | 鉴权 | 说明 |
 |---|---|---|---|---|
-| 6.1 | POST | `/api/v1/struct-mind/graphs/list` | 可见即可 | 图集内全部图的元信息（前端据此建目录树） |
-| 6.2 | POST | `/api/v1/struct-mind/graphs/detail` | 可见即可 | 单张图的完整内容 |
-| 6.3 | POST | `/api/v1/struct-mind/graphs/save` | 可编辑 | **Upsert**：全量保存内容，不存在则创建 |
-| 6.4 | POST | `/api/v1/struct-mind/graphs/batch-save` | 可编辑 | 批量保存，对应「全部保存」 |
-| 6.5 | POST | `/api/v1/struct-mind/graphs/rename` | 可编辑 | 改名 |
-| 6.6 | POST | `/api/v1/struct-mind/graphs/move` | 可编辑 | 调整目录位置（改 `parentGraphId`） |
-| 6.7 | POST | `/api/v1/struct-mind/graphs/delete` | 可编辑 | 删除图及其全部子孙 |
-| 6.8 | POST | `/api/v1/struct-mind/graphs/list-content` | 可见即可 | 图集内全部图的完整内容（导出用，带体积保护） |
+| 6.1 | GET | `/api/v1/struct-mind/atlases/{atlasId}/graphs` | 可见即可 | 图集内全部图的元信息（前端据此建目录树） |
+| 6.2 | GET | `/api/v1/struct-mind/graphs/{graphId}` | 可见即可 | 单张图的完整内容 |
+| 6.3 | PUT | `/api/v1/struct-mind/graphs/{graphId}` | 可编辑 | **Upsert**：全量保存内容，不存在则创建 |
+| 6.4 | PUT | `/api/v1/struct-mind/atlases/{atlasId}/graphs` | 可编辑 | 批量保存，对应「全部保存」 |
+| 6.5 | PATCH | `/api/v1/struct-mind/graphs/{graphId}` | 可编辑 | 改名 |
+| 6.6 | PUT | `/api/v1/struct-mind/graphs/{graphId}/parent` | 可编辑 | 调整目录位置（改 `parentGraphId`） |
+| 6.7 | DELETE | `/api/v1/struct-mind/graphs/{graphId}` | 可编辑 | 删除图及其全部子孙 |
+| 6.8 | GET | `/api/v1/struct-mind/atlases/{atlasId}/graphs/content` | 可见即可 | 图集内全部图的完整内容（导出用，带体积保护） |
 
 **没有独立的 create 接口**，这是刻意的设计，见 6.3。
 
@@ -324,7 +324,7 @@ COMMENT ON COLUMN struct_mind_graph.rev             IS '内容版本号，乐观
 
 ### 7.1 图列表（目录树数据源）
 
-- **路由**：`POST /api/v1/struct-mind/graphs/list`
+- **路由**：`GET /api/v1/struct-mind/atlases/{atlasId}/graphs`
 - **鉴权**：图集可见即可（匿名可读已发布图集）
 - **功能**：返回图集内全部图的元信息，前端用 `buildGraphTree` 推导目录树、渲染 Tab 与面包屑
 - **逻辑**：校验图集可见 → `WHERE atlas_id = ? AND deleted = 0` → 按 `created_at` 升序返回全部（不分页）
@@ -375,7 +375,7 @@ curl -X POST http://localhost:8080/api/v1/struct-mind/graphs/list \
 
 ### 7.2 图详情
 
-- **路由**：`POST /api/v1/struct-mind/graphs/detail`
+- **路由**：`GET /api/v1/struct-mind/graphs/{graphId}`
 - **鉴权**：图集可见即可
 - **功能**：拉取单张图的完整内容，供画布渲染
 - **逻辑**：按 `graphId` 取图 → 反查图集判可见 → 原样返回 `content`
@@ -449,7 +449,7 @@ curl -X POST http://localhost:8080/api/v1/struct-mind/graphs/detail \
 
 ### 7.3 保存图（Upsert，无独立 create）
 
-- **路由**：`POST /api/v1/struct-mind/graphs/save`
+- **路由**：`PUT /api/v1/struct-mind/graphs/{graphId}`
 - **鉴权**：`VERIFIED` + 图集可编辑
 - **功能**：全量保存一张图的内容；图不存在时**创建**
 - **逻辑**：
@@ -506,7 +506,7 @@ curl -X POST http://localhost:8080/api/v1/struct-mind/graphs/save \
 
 ### 7.4 批量保存
 
-- **路由**：`POST /api/v1/struct-mind/graphs/batch-save`
+- **路由**：`PUT /api/v1/struct-mind/atlases/{atlasId}/graphs`
 - **鉴权**：`VERIFIED` + 图集可编辑
 - **功能**：对应工作区操作菜单的「全部保存」与关闭标签时的「保存并关闭」
 - **逻辑**：校验全部图同属一个图集 → **逐张独立处理**（每张一个事务）→ 汇总逐项结果
@@ -548,7 +548,7 @@ curl -X POST http://localhost:8080/api/v1/struct-mind/graphs/save \
 
 ### 7.5 图改名
 
-- **路由**：`POST /api/v1/struct-mind/graphs/rename`
+- **路由**：`PATCH /api/v1/struct-mind/graphs/{graphId}`
 - **鉴权**：`VERIFIED` + 图集可编辑
 - **功能**：修改图名，供目录树与 Tab 上的重命名使用
 - **逻辑**：只更新 `name` 与 `updated_at`；**不校验也不递增 `rev`**（见 5.4）
@@ -567,7 +567,7 @@ curl -X POST http://localhost:8080/api/v1/struct-mind/graphs/save \
 
 ### 7.6 移动图（调整目录位置）
 
-- **路由**：`POST /api/v1/struct-mind/graphs/move`
+- **路由**：`PUT /api/v1/struct-mind/graphs/{graphId}/parent`
 - **鉴权**：`VERIFIED` + 图集可编辑
 - **功能**：改变图在目录树中的位置，包括「降为某图的子图」与「提升为根图」
 - **逻辑**：校验目标父图存在且同图集 → **环检测**（8.2）→ 更新 `parent_graph_id`；不动 `rev`
@@ -591,7 +591,7 @@ curl -X POST http://localhost:8080/api/v1/struct-mind/graphs/save \
 
 ### 7.7 删除图（级联子孙）
 
-- **路由**：`POST /api/v1/struct-mind/graphs/delete`
+- **路由**：`DELETE /api/v1/struct-mind/graphs/{graphId}`
 - **鉴权**：`VERIFIED` + 图集可编辑
 - **功能**：删除一张图及其**全部子孙图**，对齐前端目录树的「删除即删整棵子树」语义
 - **逻辑**：取图集内全部 `(graphId, parentGraphId)` → 内存里向下收集子树 → 批量逻辑删除 → 返回被删除的 id 列表
@@ -620,7 +620,7 @@ curl -X POST http://localhost:8080/api/v1/struct-mind/graphs/save \
 
 ### 7.8 图集内容全量拉取（导出用）
 
-- **路由**：`POST /api/v1/struct-mind/graphs/list-content`
+- **路由**：`GET /api/v1/struct-mind/atlases/{atlasId}/graphs/content`
 - **鉴权**：图集可见即可
 - **功能**：一次性取回图集内全部图的完整内容，用于「导出整个图集」与小图集的整体加载
 - **逻辑**：校验可见 → 汇总体积，超过上限（建议 **20MB**）返回 `10501` 并提示改用逐图拉取

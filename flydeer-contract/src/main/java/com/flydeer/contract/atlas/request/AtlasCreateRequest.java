@@ -26,8 +26,8 @@ public class AtlasCreateRequest extends ApiRequest {
         super(auth);
     }
 
-    /** User display name from JWT ({@link ApiRequest#getName()}), not the atlas title. */
+    /** User display name from JWT ({@link ApiRequest#getDisplayName()}), not the atlas title. */
     public String getAuthorName() {
-        return super.getName();
+        return getDisplayName();
     }
 }

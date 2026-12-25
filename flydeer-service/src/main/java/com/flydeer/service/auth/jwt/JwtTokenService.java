@@ -2,10 +2,10 @@ package com.flydeer.service.auth.jwt;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.flydeer.common.config.JwtTokenConfig;
 import com.flydeer.common.exception.auth.AccessTokenParseException;
 import com.flydeer.common.exception.auth.RefreshTokenParseException;
 import com.flydeer.common.exception.auth.TokenIssueException;
-import com.flydeer.service.auth.config.JwtTokenConfig;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;

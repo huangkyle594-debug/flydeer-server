@@ -103,6 +103,9 @@ app:
       template-expire-minutes: 5
   user:
     admin-ids: [ ]
+    max-name-length: 10
+    max-avatar-url-length: 512
+    max-bio-length: 200
   phone:
     phone-hash-salt: change-me-phone-hash-salt!!
   oauth:

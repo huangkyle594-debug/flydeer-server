@@ -1,5 +1,6 @@
 package com.flydeer.api.atlas;
 
+import com.flydeer.api.atlas.mapping.AtlasListMapping;
 import com.flydeer.api.atlas.mapping.AtlasVoMapper;
 import com.flydeer.common.exception.auth.NeedLoginException;
 import com.flydeer.common.exception.business.AtlasForbiddenException;
@@ -10,6 +11,7 @@ import com.flydeer.common.exception.request.AtlasPublishException;
 import com.flydeer.contract.atlas.AtlasApi;
 import com.flydeer.contract.atlas.request.AtlasCreateRequest;
 import com.flydeer.contract.atlas.request.AtlasIdRequest;
+import com.flydeer.contract.atlas.request.AtlasListRequest;
 import com.flydeer.contract.atlas.request.AtlasQuery;
 import com.flydeer.contract.atlas.request.AtlasUpdateRequest;
 import com.flydeer.contract.atlas.vo.AtlasVO;
@@ -35,8 +37,9 @@ public class AtlasApiImpl implements AtlasApi {
     }
 
     @Override
-    public PageVO<AtlasVO> pageQuery(@Valid PageRequest<AtlasQuery> request) throws NeedLoginException {
-        PageInfo<AtlasDTO> pageInfo = atlasService.pageQuery(request);
+    public PageVO<AtlasVO> pageQuery(@Valid AtlasListRequest request) throws NeedLoginException {
+        PageRequest<AtlasQuery> pageRequest = AtlasListMapping.toPageRequest(request);
+        PageInfo<AtlasDTO> pageInfo = atlasService.pageQuery(pageRequest);
         List<AtlasVO> items = pageInfo.getList().stream()
                 .map(dto -> AtlasVoMapper.toVO(dto, request.getAllUserIds()))
                 .toList();

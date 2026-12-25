@@ -10,6 +10,8 @@ CREATE TABLE IF NOT EXISTS `user_info` (
     `phone_hash`   VARCHAR(64)  NULL COMMENT 'SHA-256(phone+salt) hex; set when phone bound',
     `verified`     TINYINT      NOT NULL DEFAULT 0 COMMENT '1=verified (real-name)',
     `name`         VARCHAR(64)  NOT NULL DEFAULT '',
+    `avatar_url`   VARCHAR(512) NULL COMMENT 'avatar image URL',
+    `bio`          VARCHAR(200) NULL COMMENT 'personal introduction',
     `status`       TINYINT      NOT NULL DEFAULT 1 COMMENT '1=active 0=disabled',
     `created_at`   DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updated_at`   DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),

@@ -25,13 +25,27 @@ public class UserDelegateService {
 
     public List<UserDelegateDTO> queryDelegations(Long userId, List<String> status, DelegateRelationEnum relation) {
         if (DelegateRelationEnum.DELEGATED.equals(relation)) {
-            return userDelegateRepository.selectDelegatees(userId, status);
-        } else {
-            return userDelegateRepository.selectDelegators(userId, status);
+            return userDelegateRepository.listByDelegatedId(userId, status);
         }
+        return userDelegateRepository.listByDelegatorId(userId, status);
     }
 
-    public void delegate(Long delegatorId, Long delegatedId) throws DelegateSelfException {
+    public List<Long> listAcceptedDelegatedIds(Long userId) {
+        return queryDelegations(userId, List.of(DelegateStatusEnum.ACCEPTED.name()), DelegateRelationEnum.DELEGATOR)
+                .stream()
+                .map(UserDelegateDTO::getDelegatedId)
+                .toList();
+    }
+
+    public UserDelegateDTO getById(Long delegationId) throws DelegateNotFoundException {
+        UserDelegateDTO exist = userDelegateRepository.selectById(delegationId);
+        if (exist == null) {
+            throw new DelegateNotFoundException();
+        }
+        return exist;
+    }
+
+    public UserDelegateDTO delegate(Long delegatorId, Long delegatedId) throws DelegateSelfException {
         if (delegatorId.equals(delegatedId)) {
             throw new DelegateSelfException();
         }
@@ -40,28 +54,35 @@ public class UserDelegateService {
         if (exist != null) {
             if (DelegateStatusEnum.PENDING.name().equals(exist.getStatus())
                     || DelegateStatusEnum.ACCEPTED.name().equals(exist.getStatus())) {
-                return;
+                return exist;
             }
             userDelegateRepository.updateDelegation(exist.getId(), DelegateStatusEnum.PENDING);
-            return;
+            exist.setStatus(DelegateStatusEnum.PENDING.name());
+            return exist;
         }
-        userDelegateRepository.insertDelegation(delegatorId, delegatedId);
+        return userDelegateRepository.insertDelegation(delegatorId, delegatedId);
     }
 
-    public void accept(Long delegatorId, Long delegatedId) throws DelegateNotFoundException {
-        UserDelegateDTO exist = userDelegateRepository.selectDelegation(delegatorId, delegatedId, null);
-        if (exist == null || !DelegateStatusEnum.PENDING.name().equals(exist.getStatus())) {
+    public UserDelegateDTO accept(Long delegationId, Long currentUserId) throws DelegateNotFoundException {
+        UserDelegateDTO exist = getById(delegationId);
+        if (!currentUserId.equals(exist.getDelegatedId())
+                || !DelegateStatusEnum.PENDING.name().equals(exist.getStatus())) {
             throw new DelegateNotFoundException();
         }
         userDelegateRepository.updateDelegation(exist.getId(), DelegateStatusEnum.ACCEPTED);
+        exist.setStatus(DelegateStatusEnum.ACCEPTED.name());
+        return exist;
     }
 
-    public void revoke(Long delegatorId, Long delegatedId) throws DelegateNotFoundException {
-        UserDelegateDTO exist = userDelegateRepository.selectDelegation(delegatorId, delegatedId, null);
-        if (exist == null || DelegateStatusEnum.REVOKE.name().equals(exist.getStatus())) {
+    public UserDelegateDTO revoke(Long delegationId, Long currentUserId) throws DelegateNotFoundException {
+        UserDelegateDTO exist = getById(delegationId);
+        boolean involved = currentUserId.equals(exist.getDelegatorId()) || currentUserId.equals(exist.getDelegatedId());
+        if (!involved || DelegateStatusEnum.REVOKE.name().equals(exist.getStatus())) {
             throw new DelegateNotFoundException();
         }
         userDelegateRepository.updateDelegation(exist.getId(), DelegateStatusEnum.REVOKE);
+        exist.setStatus(DelegateStatusEnum.REVOKE.name());
+        return exist;
     }
 
     @Async

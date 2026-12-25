@@ -17,6 +17,12 @@ public class UserConfig {
      */
     private List<Long> adminIds = new ArrayList<>();
 
+    private int maxNameLength = 10;
+
+    private int maxAvatarUrlLength = 512;
+
+    private int maxBioLength = 200;
+
     public boolean isAdmin(Long userId) {
         return userId != null && !CollectionUtils.isEmpty(adminIds) && adminIds.contains(userId);
     }

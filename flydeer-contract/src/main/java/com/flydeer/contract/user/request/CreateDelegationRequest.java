@@ -1,7 +1,6 @@
 package com.flydeer.contract.user.request;
 
 import com.flydeer.contract.common.request.ApiRequest;
-import com.flydeer.contract.user.enums.DelegateRelationEnum;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -10,14 +9,12 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class DelegateOperateRequest extends ApiRequest {
+public class CreateDelegationRequest extends ApiRequest {
 
-    @NotNull(message = "ID不能为空")
-    private Long operateId;
+    @NotNull(message = "用户ID不能为空")
+    private Long delegatedUserId;
 
-    private DelegateRelationEnum relation;
-
-    public DelegateOperateRequest(ApiRequest auth) {
+    public CreateDelegationRequest(ApiRequest auth) {
         super(auth);
     }
 }

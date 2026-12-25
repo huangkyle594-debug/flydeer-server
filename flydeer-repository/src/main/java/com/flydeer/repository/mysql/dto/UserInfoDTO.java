@@ -1,6 +1,5 @@
 package com.flydeer.repository.mysql.dto;
 
-import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -22,7 +21,9 @@ public class UserInfoDTO {
 
     private String name;
 
-    private Integer status;
+    private String avatarUrl;
 
-    private List<Long> delegatorIds;
+    private String bio;
+
+    private Integer status;
 }

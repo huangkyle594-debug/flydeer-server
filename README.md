@@ -12,6 +12,7 @@ Spring Boot 多模块后端：JDK 21 · Spring Boot 3.5 · Maven · MyBatis · P
 |---|---|
 | [00-项目概要](doc/generate/00-项目概要.md) | 目录结构、模块职责、外部依赖、可配置项、重启方式 |
 | [11-用户服务-业务流程](doc/generate/11-用户服务-业务流程.md) | 登录方式与业务主流程（不含实现细节） |
+| [15-账户页-业务介绍](doc/generate/15-账户页-业务介绍.md) | 账户页与委托代理的业务介绍草案（不含接口） |
 | [12-用户服务-api](doc/generate/12-用户服务-api.md) | Auth / User / Delegate 接口说明（面向前端联调） |
 | [13-用户服务-技术方案](doc/generate/13-用户服务-技术方案.md) | 开发规范、本地/远程流程、表结构与业务用法 |
 | [14-错误码](doc/generate/14-错误码.md) | ErrorCodes + GlobalExceptionHandler 错误码与 HTTP 映射 |
@@ -92,8 +93,8 @@ SPRING_PROFILES_ACTIVE=prod ./bash/run-server.sh
 | 前缀 | 说明 |
 |---|---|
 | `/api/v1/auth/**` | 短信登录、OAuth、刷新、登出 |
-| `/api/v1/user/**` | 资料、绑手机 |
-| `/api/v1/user/delegate/**` | 委托代理 |
+| `/api/v1/users/**` | 资料、绑手机 |
+| `/api/v1/delegations/**` | 委托代理 |
 
 完整字段与调用约定见 [12-用户服务-api](doc/generate/12-用户服务-api.md)。受保护接口需头：`Authorization: Bearer <accessToken>`；Refresh Token 走 HttpOnly Cookie。
 

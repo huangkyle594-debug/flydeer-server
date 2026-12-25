@@ -1,4 +1,4 @@
-package com.flydeer.service.auth.config;
+package com.flydeer.common.config;
 
 import java.time.Duration;
 import lombok.Getter;

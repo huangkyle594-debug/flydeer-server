@@ -6,16 +6,15 @@ import com.flydeer.common.exception.request.AtlasNotPublishedException;
 import com.flydeer.common.exception.request.AtlasPublishException;
 import com.flydeer.contract.atlas.request.AtlasCreateRequest;
 import com.flydeer.contract.atlas.request.AtlasIdRequest;
-import com.flydeer.contract.atlas.request.AtlasQuery;
+import com.flydeer.contract.atlas.request.AtlasListRequest;
 import com.flydeer.contract.atlas.request.AtlasUpdateRequest;
 import com.flydeer.contract.atlas.vo.AtlasVO;
-import com.flydeer.contract.common.request.PageRequest;
 import com.flydeer.contract.common.vo.PageVO;
 import java.util.List;
 
 public interface AtlasApi {
 
-    PageVO<AtlasVO> pageQuery(PageRequest<AtlasQuery> request) throws NeedLoginException;
+    PageVO<AtlasVO> pageQuery(AtlasListRequest request) throws NeedLoginException;
 
     List<String> listTags();
 

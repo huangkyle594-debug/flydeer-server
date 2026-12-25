@@ -84,8 +84,10 @@ public abstract class AbstractOauthExchanger implements OauthExchanger {
         JsonNode node = mapper.readTree(body);
         String uid = firstNonBlank(text(node, "id"), text(node, "login"));
         String username = firstNonBlank(text(node, "name"), text(node, "login"), "user");
+        String avatarUrl = firstNonBlank(text(node, "avatar_url"), text(node, "avatar"));
+        String bio = text(node, "bio");
         Assert.isTrue(StringUtils.hasText(uid), "oauth user id missing");
-        return new OauthUserRecord(uid, username);
+        return new OauthUserRecord(uid, username, avatarUrl, bio);
     }
 
     protected abstract String userBody(String accessToken);

@@ -24,31 +24,4 @@ public class UserOptions extends Options<UserOption> {
     public Boolean hasRequireVerify() {
         return contains(UserOption.REQUIRE_VERIFY);
     }
-
-    public UserOptions withDelegatorIds() {
-        add(UserOption.WITH_DELEGATOR_IDS);
-        return this;
-    }
-
-    public Boolean hasWithDelegatorIds() {
-        return contains(UserOption.WITH_DELEGATOR_IDS);
-    }
-
-    public UserOptions withApprovalDelegatorIds() {
-        add(UserOption.WITH_APPROVAL_DELEGATOR_IDS);
-        return this;
-    }
-
-    public Boolean hasWithApprovalDelegatorIds() {
-        return contains(UserOption.WITH_APPROVAL_DELEGATOR_IDS);
-    }
-
-    public UserOptions loginUsePhone() {
-        add(UserOption.LOGIN_USE_PHONE);
-        return this;
-    }
-
-    public Boolean hasLoginUsePhone() {
-        return contains(UserOption.LOGIN_USE_PHONE);
-    }
 }

@@ -4,22 +4,22 @@ import com.flydeer.common.exception.auth.NeedVerifyException;
 import com.flydeer.common.exception.business.DelegateNotFoundException;
 import com.flydeer.common.exception.business.UserInvalidException;
 import com.flydeer.common.exception.business.UserNotFoundException;
-import com.flydeer.common.exception.request.DelegateRevokeException;
 import com.flydeer.common.exception.request.DelegateSelfException;
-import com.flydeer.contract.user.request.DelegateOperateRequest;
-import com.flydeer.contract.user.request.QueryDelegateRequest;
+import com.flydeer.contract.user.request.CreateDelegationRequest;
+import com.flydeer.contract.user.request.DelegationIdRequest;
+import com.flydeer.contract.user.request.ListDelegationRequest;
 import com.flydeer.contract.user.vo.DelegateVO;
 import java.util.List;
 
 public interface UserDelegateApi {
 
-    List<DelegateVO> queryDelegateRelation(QueryDelegateRequest request);
+    List<DelegateVO> list(ListDelegationRequest request);
 
-    void delegate(DelegateOperateRequest request)
+    DelegateVO create(CreateDelegationRequest request)
             throws UserNotFoundException, UserInvalidException, DelegateSelfException, NeedVerifyException;
 
-    void accept(DelegateOperateRequest request)
+    DelegateVO accept(DelegationIdRequest request)
             throws UserNotFoundException, UserInvalidException, DelegateNotFoundException, NeedVerifyException;
 
-    void revoke(DelegateOperateRequest request) throws DelegateNotFoundException, DelegateRevokeException;
+    DelegateVO revoke(DelegationIdRequest request) throws DelegateNotFoundException;
 }

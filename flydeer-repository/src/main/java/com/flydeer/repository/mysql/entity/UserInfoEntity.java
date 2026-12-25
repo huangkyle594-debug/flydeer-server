@@ -21,6 +21,10 @@ public class UserInfoEntity {
 
     private String name;
 
+    private String avatarUrl;
+
+    private String bio;
+
     private Integer status;
 
     private LocalDateTime createdAt;

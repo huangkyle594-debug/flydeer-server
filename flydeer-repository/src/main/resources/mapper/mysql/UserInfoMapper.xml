@@ -11,6 +11,8 @@
     <result column="phone_hash" jdbcType="VARCHAR" property="phoneHash" />
     <result column="verified" jdbcType="TINYINT" property="verified" />
     <result column="name" jdbcType="VARCHAR" property="name" />
+    <result column="avatar_url" jdbcType="VARCHAR" property="avatarUrl" />
+    <result column="bio" jdbcType="VARCHAR" property="bio" />
     <result column="status" jdbcType="TINYINT" property="status" />
     <result column="created_at" jdbcType="TIMESTAMP" property="createdAt" />
     <result column="updated_at" jdbcType="TIMESTAMP" property="updatedAt" />
@@ -74,8 +76,8 @@
     </where>
   </sql>
   <sql id="Base_Column_List">
-    `id`, `channel`, `channel_uid`, `phone`, `phone_hash`, `verified`, `name`, `status`, `created_at`, 
-    `updated_at`
+    `id`, `channel`, `channel_uid`, `phone`, `phone_hash`, `verified`, `name`, `avatar_url`, `bio`, 
+    `status`, `created_at`, `updated_at`
   </sql>
   <select id="selectByExample" parameterType="com.flydeer.repository.mysql.entity.UserInfoEntityExample" resultMap="BaseResultMap">
     select
@@ -109,12 +111,12 @@
   </delete>
   <insert id="insert" parameterType="com.flydeer.repository.mysql.entity.UserInfoEntity">
     insert into `user_info` (`id`, `channel`, `channel_uid`, 
-      `phone`, `phone_hash`, `verified`, `name`, 
-      `status`, `created_at`, `updated_at`
+      `phone`, `phone_hash`, `verified`, `name`, `avatar_url`, 
+      `bio`, `status`, `created_at`, `updated_at`
       )
     values (#{id,jdbcType=BIGINT}, #{channel,jdbcType=VARCHAR}, #{channelUid,jdbcType=VARCHAR}, 
       #{phone,jdbcType=VARCHAR}, #{phoneHash,jdbcType=VARCHAR}, #{verified,jdbcType=TINYINT}, #{name,jdbcType=VARCHAR}, 
-      #{status,jdbcType=TINYINT}, #{createdAt,jdbcType=TIMESTAMP}, #{updatedAt,jdbcType=TIMESTAMP}
+      #{avatarUrl,jdbcType=VARCHAR}, #{bio,jdbcType=VARCHAR}, #{status,jdbcType=TINYINT}, #{createdAt,jdbcType=TIMESTAMP}, #{updatedAt,jdbcType=TIMESTAMP}
       )
   </insert>
   <insert id="insertSelective" parameterType="com.flydeer.repository.mysql.entity.UserInfoEntity">
@@ -140,6 +142,12 @@
       </if>
       <if test="name != null">
         `name`,
+      </if>
+      <if test="avatarUrl != null">
+        `avatar_url`,
+      </if>
+      <if test="bio != null">
+        `bio`,
       </if>
       <if test="status != null">
         `status`,
@@ -172,6 +180,12 @@
       </if>
       <if test="name != null">
         #{name,jdbcType=VARCHAR},
+      </if>
+      <if test="avatarUrl != null">
+        #{avatarUrl,jdbcType=VARCHAR},
+      </if>
+      <if test="bio != null">
+        #{bio,jdbcType=VARCHAR},
       </if>
       <if test="status != null">
         #{status,jdbcType=TINYINT},
@@ -214,6 +228,12 @@
       <if test="row.name != null">
         `name` = #{row.name,jdbcType=VARCHAR},
       </if>
+      <if test="row.avatarUrl != null">
+        `avatar_url` = #{row.avatarUrl,jdbcType=VARCHAR},
+      </if>
+      <if test="row.bio != null">
+        `bio` = #{row.bio,jdbcType=VARCHAR},
+      </if>
       <if test="row.status != null">
         `status` = #{row.status,jdbcType=TINYINT},
       </if>
@@ -237,6 +257,8 @@
       `phone_hash` = #{row.phoneHash,jdbcType=VARCHAR},
       `verified` = #{row.verified,jdbcType=TINYINT},
       `name` = #{row.name,jdbcType=VARCHAR},
+      `avatar_url` = #{row.avatarUrl,jdbcType=VARCHAR},
+      `bio` = #{row.bio,jdbcType=VARCHAR},
       `status` = #{row.status,jdbcType=TINYINT},
       `created_at` = #{row.createdAt,jdbcType=TIMESTAMP},
       `updated_at` = #{row.updatedAt,jdbcType=TIMESTAMP}
@@ -265,6 +287,12 @@
       <if test="name != null">
         `name` = #{name,jdbcType=VARCHAR},
       </if>
+      <if test="avatarUrl != null">
+        `avatar_url` = #{avatarUrl,jdbcType=VARCHAR},
+      </if>
+      <if test="bio != null">
+        `bio` = #{bio,jdbcType=VARCHAR},
+      </if>
       <if test="status != null">
         `status` = #{status,jdbcType=TINYINT},
       </if>
@@ -285,6 +313,8 @@
       `phone_hash` = #{phoneHash,jdbcType=VARCHAR},
       `verified` = #{verified,jdbcType=TINYINT},
       `name` = #{name,jdbcType=VARCHAR},
+      `avatar_url` = #{avatarUrl,jdbcType=VARCHAR},
+      `bio` = #{bio,jdbcType=VARCHAR},
       `status` = #{status,jdbcType=TINYINT},
       `created_at` = #{createdAt,jdbcType=TIMESTAMP},
       `updated_at` = #{updatedAt,jdbcType=TIMESTAMP}

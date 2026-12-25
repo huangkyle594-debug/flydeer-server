@@ -12,14 +12,14 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class QueryDelegateRequest extends ApiRequest {
+public class ListDelegationRequest extends ApiRequest {
 
     private List<DelegateStatusEnum> status;
 
     @NotNull(message = "身份不能为空")
     private DelegateRelationEnum relation;
 
-    public QueryDelegateRequest(ApiRequest auth) {
+    public ListDelegationRequest(ApiRequest auth) {
         super(auth);
     }
 

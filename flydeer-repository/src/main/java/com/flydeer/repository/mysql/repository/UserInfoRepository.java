@@ -1,9 +1,7 @@
 package com.flydeer.repository.mysql.repository;
 
 import com.flydeer.common.config.PhoneConfig;
-import com.flydeer.common.constants.UserConstants;
 import com.flydeer.common.utils.PhoneNumberUtils;
-import com.flydeer.common.utils.TextUtils;
 import com.flydeer.contract.user.enums.LoginChannelEnum;
 import com.flydeer.contract.user.enums.UserStatusEnum;
 import com.flydeer.contract.user.enums.UserVerifiedStatusEnum;
@@ -72,14 +70,17 @@ public class UserInfoRepository {
         return UserInfoMapping.INSTANCE.toDto(user);
     }
 
-    public UserInfoDTO insertByOauth(LoginChannelEnum channel, String channelUid, String name) {
+    public UserInfoDTO insertByOauth(
+            LoginChannelEnum channel, String channelUid, String name, String avatarUrl, String bio) {
         UserInfoEntity user = new UserInfoEntity();
         user.setId(idGenerateUtils.nextUserId());
         user.setChannel(channel.name());
         user.setChannelUid(channelUid);
         user.setStatus(UserStatusEnum.STATUS_ACTIVE.getCode());
         user.setVerified(UserVerifiedStatusEnum.UN_VERIFIED.getCode());
-        user.setName(TextUtils.trimText(name, UserConstants.MAX_USER_NAME_LENGTH));
+        user.setName(name);
+        user.setAvatarUrl(avatarUrl);
+        user.setBio(bio);
         userInfoMapper.insertSelective(user);
         return UserInfoMapping.INSTANCE.toDto(user);
     }
