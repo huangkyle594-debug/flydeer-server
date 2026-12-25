@@ -147,7 +147,7 @@ DRAFT  --提交审核-->  PENDING  --管理员批准-->  PUBLISHED
 ### 3.1 图集列表
 
 - **路由**：`POST /api/v1/struct-mind/atlases/query`
-- **鉴权**：匿名；`scope=CREATED` / `MANAGED` 时必须登录，否则 **401**（`31010`）
+- **鉴权**：匿名；`scope=CREATED` / `MANAGED` 时必须登录，否则 **401**（`20001`）
 - **Body**：`PageRequest`；`query` 建议始终传入（可为空对象）
 
 **Request Body**
@@ -301,7 +301,7 @@ curl -X POST http://localhost:8080/api/v1/struct-mind/atlases/update \
 
 - **路由**：`POST /api/v1/struct-mind/atlases/submit-review`
 - **鉴权**：已实名，且可编辑
-- **逻辑**：仅 `DRAFT` → `PENDING`；其它状态 → `42010`
+- **逻辑**：仅 `DRAFT` → `PENDING`；其它状态 → `40401`
 
 **Request Body**
 
@@ -345,7 +345,7 @@ curl -X POST http://localhost:8080/api/v1/struct-mind/atlases/delete \
 
 ## 4. 管理端接口
 
-均要求当前用户在 `app.user.admin-ids` 中，否则 **HTTP 403**（`31030`）。
+均要求当前用户在 `app.user.admin-ids` 中，否则 **HTTP 403**（`21002`）。
 
 ### 4.1 待发布列表
 
@@ -381,7 +381,7 @@ curl -X POST http://localhost:8080/api/v1/admin/atlas/pending \
 ### 4.2 批准发布
 
 - **路由**：`POST /api/v1/admin/atlas/approve`
-- **逻辑**：仅 `PENDING` → `PUBLISHED`，并置 `visible=1`；非待审 → `42030`
+- **逻辑**：仅 `PENDING` → `PUBLISHED`，并置 `visible=1`；非待审 → `40402`
 
 **Request Body**
 
@@ -405,16 +405,17 @@ curl -X POST http://localhost:8080/api/v1/admin/atlas/approve \
 | code | 含义 | HTTP | 典型场景 |
 |---|---|---|---|
 | `0` | 成功 | 200 | — |
-| `31010` | 需要登陆态 | 401 | 写操作未登录；`CREATED`/`MANAGED` 未登录 |
-| `31020` | 需要实名 | 403 | Token 未 verified |
-| `31030` | 需要管理员 | 403 | 非管理员访问管理端 |
-| `40000` | 请求不合法 | 400 | `@Valid` / 参数校验失败 |
-| `42010` | 仅草稿可提交审核 | 400 | 非 `DRAFT` 提交审核 |
-| `42020` | 图集未发布 | 400 | 非作者查看未发布图集（详情类能力） |
-| `42030` | 仅待审可批准发布 | 400 | 非 `PENDING` 批准 |
-| `52010` | 用户已禁用 | 500 | JWT `status` 非 ACTIVE |
-| `52030` | 图集不存在 / 无权操作 | 500 | `ATLAS_NOT_FOUND` / `ATLAS_FORBIDDEN` |
-| `52040` | 图集不可见 | 500 | `ATLAS_NOT_VISIBLE` |
+| `20001` | 需要登陆态 | 401 | 写操作未登录；`CREATED`/`MANAGED` 未登录 |
+| `21001` | 需要实名 | 403 | Token 未 verified |
+| `21002` | 需要管理员 | 403 | 非管理员访问管理端 |
+| `10001` | 参数校验失败 | 400 | `@Valid` / 参数校验失败 |
+| `40401` | 仅草稿可提交审核 | 409 | 非 `DRAFT` 提交审核 |
+| `30403` | 图集未发布 | 404 | 非作者查看未发布图集（详情类能力） |
+| `40402` | 仅待审可批准发布 | 409 | 非 `PENDING` 批准 |
+| `21003` | 用户已禁用 | 403 | JWT `status` 非 ACTIVE |
+| `30401` | 图集不存在 | 404 | `ATLAS_NOT_FOUND` |
+| `21401` | 无权操作该图集 | 403 | `ATLAS_FORBIDDEN` |
+| `30402` | 图集不可见 | 404 | `ATLAS_NOT_VISIBLE` |
 
 完整映射见 [14-错误码.md](./14-错误码.md)。业务异常请以 body 中的 `code` / `message` 为准。
 

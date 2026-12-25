@@ -1,11 +1,10 @@
 package com.flydeer.controller.aop;
 
+import com.flydeer.contract.common.request.ApiRequest;
 import com.flydeer.controller.enums.AuthRequiredLevel;
 import com.flydeer.controller.enums.AuthResolveLevel;
-import com.flydeer.contract.common.request.ApiRequest;
-import org.springframework.web.bind.annotation.RequestBody;
-
 import java.lang.annotation.*;
+import org.springframework.web.bind.annotation.RequestBody;
 
 /**
  * Marks an {@link ApiRequest} (or subclass) parameter to be resolved from HTTP auth context.

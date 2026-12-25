@@ -32,32 +32,28 @@ public class UserMangeApiImpl implements UserMangeApi {
 
     @Override
     public UserProfileVO me(@Valid ApiRequest request)
-        throws UserNotFoundException, UserInvalidException, NeedVerifyException {
-        UserInfoDTO user = userService.queryUser(request.getUserId(), UserOptions.option().requireActive());
-        return new UserProfileVO(
-            user.getId(),
-            user.getChannel(),
-            user.getName(),
-            isVerified(user),
-            user.getPhone());
+            throws UserNotFoundException, UserInvalidException, NeedVerifyException {
+        UserInfoDTO user =
+                userService.queryUser(request.getUserId(), UserOptions.option().requireActive());
+        return new UserProfileVO(user.getId(), user.getChannel(), user.getName(), isVerified(user), user.getPhone());
     }
 
     @Override
     public JwtTokenVO updateName(@Valid UpdateUserNameRequest request)
-        throws UserNotFoundException, UserInvalidException, NeedVerifyException, TokenIssueException {
+            throws UserNotFoundException, UserInvalidException, NeedVerifyException, TokenIssueException {
         UserInfoDTO user = userService.updateUserName(request.getUserId(), request.getName());
-        return AuthorizationMapping.INSTANCE.jwtToken(
-            jwtTokenService.issue(AccessTokenClaims.of(user.getId(), user.getName(), isVerified(user), user.getStatus())));
+        return AuthorizationMapping.INSTANCE.jwtToken(jwtTokenService.issue(
+                AccessTokenClaims.of(user.getId(), user.getName(), isVerified(user), user.getStatus())));
     }
 
     @Override
     public JwtTokenVO bindPhone(@Valid BindPhoneRequest request)
-        throws UserNotFoundException, SmsVerifyException, BindPhoneExceedException, PhoneChannelOperateException,
-        UserInvalidException, NeedVerifyException, TokenIssueException, PhoneAlreadyBindException {
+            throws UserNotFoundException, SmsVerifyException, BindPhoneExceedException, PhoneChannelOperateException,
+                    UserInvalidException, NeedVerifyException, TokenIssueException, PhoneAlreadyBindException {
         smsVerifyService.checkVerifyCode(request.getPhone(), request.getCode());
         UserInfoDTO user = userService.bindPhone(request.getUserId(), request.getPhone());
         return AuthorizationMapping.INSTANCE.jwtToken(
-            jwtTokenService.issue(AccessTokenClaims.of(user.getId(), user.getName(), true, user.getStatus())));
+                jwtTokenService.issue(AccessTokenClaims.of(user.getId(), user.getName(), true, user.getStatus())));
     }
 
     @Override

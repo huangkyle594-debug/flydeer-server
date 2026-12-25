@@ -1,10 +1,9 @@
 package com.flydeer.contract.common.request;
 
+import java.util.List;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.util.List;
 
 /**
  * Base request; auth fields are filled by {@code @AuthCheck} (optionally with {@code @RequestBody}).

@@ -1,7 +1,5 @@
 package com.flydeer.controller.controller;
 
-import com.flydeer.controller.enums.AuthRequiredLevel;
-import com.flydeer.controller.enums.AuthResolveLevel;
 import com.flydeer.common.exception.business.AtlasForbiddenException;
 import com.flydeer.common.exception.business.AtlasNotFoundException;
 import com.flydeer.common.exception.business.AtlasNotVisibleException;
@@ -16,6 +14,8 @@ import com.flydeer.contract.common.request.PageRequest;
 import com.flydeer.contract.common.response.ApiResult;
 import com.flydeer.contract.common.vo.PageVO;
 import com.flydeer.controller.aop.AuthCheck;
+import com.flydeer.controller.enums.AuthRequiredLevel;
+import com.flydeer.controller.enums.AuthResolveLevel;
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -31,9 +31,9 @@ public class AdminController {
 
     @PostMapping("/user/disable")
     public ApiResult<Void> disableUser(
-        @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.ADMIN)
-        @RequestBody DisableUserRequest request)
-        throws UserNotFoundException {
+            @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.ADMIN) @RequestBody
+                    DisableUserRequest request)
+            throws UserNotFoundException {
 
         adminApi.disableUser(request);
         return ApiResult.ok();
@@ -41,8 +41,9 @@ public class AdminController {
 
     @PostMapping("/atlas/pending")
     public ApiResult<PageVO<AtlasVO>> pagePendingAtlases(
-        @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.ADMIN)
-        @RequestBody(required = false) PageRequest<AtlasQuery> request) {
+            @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.ADMIN)
+                    @RequestBody(required = false)
+                    PageRequest<AtlasQuery> request) {
 
         if (request.getQuery() == null) {
             request.setQuery(new AtlasQuery());
@@ -52,9 +53,9 @@ public class AdminController {
 
     @PostMapping("/atlas/approve")
     public ApiResult<Void> approveAtlas(
-        @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.ADMIN)
-        @RequestBody AtlasIdRequest request)
-        throws AtlasNotFoundException, AtlasApproveException, AtlasNotVisibleException, AtlasForbiddenException {
+            @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.ADMIN) @RequestBody
+                    AtlasIdRequest request)
+            throws AtlasNotFoundException, AtlasApproveException, AtlasNotVisibleException, AtlasForbiddenException {
 
         adminApi.approveAtlas(request);
         return ApiResult.ok();

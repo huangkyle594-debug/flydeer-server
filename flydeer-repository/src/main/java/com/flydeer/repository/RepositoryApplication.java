@@ -13,5 +13,4 @@ import org.springframework.context.annotation.Import;
 @Import(ContractApplication.class)
 @ComponentScan(basePackageClasses = RepositoryApplication.class)
 @ConfigurationPropertiesScan(basePackageClasses = RepositoryApplication.class)
-public class RepositoryApplication {
-}
+public class RepositoryApplication {}

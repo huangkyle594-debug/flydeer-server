@@ -6,7 +6,6 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum AtlasVisibleEnum {
-
     VISIBLE(1),
     UN_VISIBLE(0),
     ;

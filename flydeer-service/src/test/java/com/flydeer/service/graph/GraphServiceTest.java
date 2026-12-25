@@ -1,28 +1,5 @@
 package com.flydeer.service.graph;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.flydeer.common.exception.request.GraphIdInvalidException;
-import com.flydeer.common.exception.request.GraphParentInvalidException;
-import com.flydeer.common.exception.request.GraphRevConflictException;
-import com.flydeer.contract.graph.request.GraphSaveRequest;
-import com.flydeer.repository.mysql.dto.AtlasDTO;
-import com.flydeer.repository.postgres.dto.GraphDTO;
-import com.flydeer.repository.postgres.repository.GraphRepository;
-import com.flydeer.service.atlas.AtlasService;
-import com.flydeer.service.graph.config.GraphConfig;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.TransactionDefinition;
-import org.springframework.transaction.support.SimpleTransactionStatus;
-
-import java.util.List;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -34,6 +11,29 @@ import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.flydeer.common.exception.request.GraphIdExistsException;
+import com.flydeer.common.exception.request.GraphIdInvalidException;
+import com.flydeer.common.exception.request.GraphParentInvalidException;
+import com.flydeer.common.exception.request.GraphRevConflictException;
+import com.flydeer.contract.graph.request.GraphSaveRequest;
+import com.flydeer.repository.mysql.dto.AtlasDTO;
+import com.flydeer.repository.postgres.dto.GraphDTO;
+import com.flydeer.repository.postgres.repository.GraphRepository;
+import com.flydeer.service.atlas.AtlasService;
+import com.flydeer.service.graph.config.GraphConfig;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.SimpleTransactionStatus;
+
 @ExtendWith(MockitoExtension.class)
 class GraphServiceTest {
 
@@ -41,8 +41,10 @@ class GraphServiceTest {
 
     @Mock
     private GraphRepository graphRepository;
+
     @Mock
     private AtlasService atlasService;
+
     @Mock
     private PlatformTransactionManager postgresTransactionManager;
 
@@ -50,8 +52,9 @@ class GraphServiceTest {
 
     @BeforeEach
     void setUp() {
-        lenient().when(postgresTransactionManager.getTransaction(any(TransactionDefinition.class)))
-            .thenReturn(new SimpleTransactionStatus());
+        lenient()
+                .when(postgresTransactionManager.getTransaction(any(TransactionDefinition.class)))
+                .thenReturn(new SimpleTransactionStatus());
         lenient().doAnswer(inv -> null).when(postgresTransactionManager).commit(any());
         lenient().doAnswer(inv -> null).when(postgresTransactionManager).rollback(any());
 
@@ -91,6 +94,18 @@ class GraphServiceTest {
     }
 
     @Test
+    void saveRejectsExistingDeletedGraphId() throws Exception {
+        GraphSaveRequest request = baseSaveRequest("gph_a1b2c3d4e5f6", 0);
+        when(atlasService.requireEditable(eq(1L), any())).thenReturn(new AtlasDTO());
+        GraphDTO deleted = new GraphDTO();
+        deleted.setGraphId("gph_a1b2c3d4e5f6");
+        deleted.setDeleted(1);
+        when(graphRepository.findByGraphIdIncludingDeleted("gph_a1b2c3d4e5f6")).thenReturn(deleted);
+
+        assertThatThrownBy(() -> graphService.save(request)).isInstanceOf(GraphIdExistsException.class);
+    }
+
+    @Test
     void saveThrowsRevConflictOnStaleUpdate() throws Exception {
         GraphSaveRequest request = baseSaveRequest("gph_a1b2c3d4e5f6", 1);
         when(atlasService.requireEditable(eq(1L), any())).thenReturn(new AtlasDTO());
@@ -102,13 +117,13 @@ class GraphServiceTest {
         existing.setDeleted(0);
         when(graphRepository.findByGraphIdIncludingDeleted("gph_a1b2c3d4e5f6")).thenReturn(existing);
         when(graphRepository.updateContent(anyString(), anyString(), anyString(), anyInt(), anyInt(), anyLong()))
-            .thenReturn(false);
+                .thenReturn(false);
         when(graphRepository.findActiveByGraphId("gph_a1b2c3d4e5f6")).thenReturn(existing);
 
         assertThatThrownBy(() -> graphService.save(request))
-            .isInstanceOf(GraphRevConflictException.class)
-            .extracting(ex -> ((GraphRevConflictException) ex).getRev())
-            .isEqualTo(3);
+                .isInstanceOf(GraphRevConflictException.class)
+                .extracting(ex -> ((GraphRevConflictException) ex).getRev())
+                .isEqualTo(3);
     }
 
     @Test
@@ -121,7 +136,7 @@ class GraphServiceTest {
         when(atlasService.requireEditable(eq(1L), any())).thenReturn(new AtlasDTO());
 
         com.flydeer.contract.graph.request.GraphMoveRequest move =
-            new com.flydeer.contract.graph.request.GraphMoveRequest();
+                new com.flydeer.contract.graph.request.GraphMoveRequest();
         move.setGraphId("gph_a1b2c3d4e5f6");
         move.setParentGraphId("gph_a1b2c3d4e5f6");
         move.setAllUserIds(List.of(9L));

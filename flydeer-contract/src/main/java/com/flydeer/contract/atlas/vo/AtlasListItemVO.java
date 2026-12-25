@@ -3,14 +3,13 @@ package com.flydeer.contract.atlas.vo;
 import java.util.List;
 
 public record AtlasListItemVO(
-    String id,
-    String name,
-    String description,
-    String authorId,
-    String authorName,
-    String status,
-    List<String> tags,
-    Long createdAt,
-    Long updatedAt,
-    boolean editable) {
-}
+        String id,
+        String name,
+        String description,
+        String authorId,
+        String authorName,
+        String status,
+        List<String> tags,
+        Long createdAt,
+        Long updatedAt,
+        boolean editable) {}

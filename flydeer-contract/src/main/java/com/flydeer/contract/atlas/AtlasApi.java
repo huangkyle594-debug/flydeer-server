@@ -11,7 +11,6 @@ import com.flydeer.contract.atlas.request.AtlasUpdateRequest;
 import com.flydeer.contract.atlas.vo.AtlasVO;
 import com.flydeer.contract.common.request.PageRequest;
 import com.flydeer.contract.common.vo.PageVO;
-
 import java.util.List;
 
 public interface AtlasApi {
@@ -21,17 +20,17 @@ public interface AtlasApi {
     List<String> listTags();
 
     AtlasVO getAtlas(AtlasIdRequest request)
-        throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException, AtlasNotPublishedException;
+            throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException,
+                    AtlasNotPublishedException;
 
-    AtlasVO createAtlas(AtlasCreateRequest request)
-        throws UserNotFoundException, UserInvalidException;
+    AtlasVO createAtlas(AtlasCreateRequest request) throws UserNotFoundException, UserInvalidException;
 
     AtlasVO updateAtlas(AtlasUpdateRequest request)
-        throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException;
+            throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException;
 
     void submitReview(AtlasIdRequest request)
-        throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException, AtlasPublishException;
+            throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException, AtlasPublishException;
 
     void deleteAtlas(AtlasIdRequest request)
-        throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException;
+            throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException;
 }

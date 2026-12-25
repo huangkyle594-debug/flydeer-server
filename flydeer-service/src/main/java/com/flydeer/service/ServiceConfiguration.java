@@ -19,6 +19,13 @@ import com.tencentcloudapi.common.profile.ClientProfile;
 import com.tencentcloudapi.common.profile.HttpProfile;
 import com.tencentcloudapi.sms.v20210111.SmsClient;
 import darabonba.core.client.ClientOverrideConfiguration;
+import java.io.IOException;
+import java.net.http.HttpClient;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.TimeZone;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 import org.springframework.context.annotation.Bean;
@@ -28,14 +35,6 @@ import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.springframework.web.client.RestClient;
-
-import java.io.IOException;
-import java.net.http.HttpClient;
-import java.time.Duration;
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.util.TimeZone;
 
 @Configuration
 @EnableAsync
@@ -47,9 +46,9 @@ public class ServiceConfiguration {
     public RestClient restClient() {
         // GitHub 等站点在 JDK HttpClient + HTTP/2 下偶发 EOF；强制 HTTP/1.1 更稳
         HttpClient httpClient = HttpClient.newBuilder()
-            .version(HttpClient.Version.HTTP_1_1)
-            .connectTimeout(Duration.ofSeconds(10))
-            .build();
+                .version(HttpClient.Version.HTTP_1_1)
+                .connectTimeout(Duration.ofSeconds(10))
+                .build();
         JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
         requestFactory.setReadTimeout(Duration.ofSeconds(30));
         return RestClient.builder().requestFactory(requestFactory).build();
@@ -58,21 +57,21 @@ public class ServiceConfiguration {
     @Bean
     public AsyncClient aliyunAsyncClient(AliyunSmsConfig aliyunSmsConfig) {
         StaticCredentialProvider provider = StaticCredentialProvider.create(Credential.builder()
-            .accessKeyId(aliyunSmsConfig.getAccessKeyId())
-            .accessKeySecret(aliyunSmsConfig.getAccessKeySecret())
-            .build());
+                .accessKeyId(aliyunSmsConfig.getAccessKeyId())
+                .accessKeySecret(aliyunSmsConfig.getAccessKeySecret())
+                .build());
         return AsyncClient.builder()
-            .region(aliyunSmsConfig.getRegion())
-            .credentialsProvider(provider)
-            .overrideConfiguration(
-                ClientOverrideConfiguration.create().setEndpointOverride(aliyunSmsConfig.getEndpoint()))
-            .build();
+                .region(aliyunSmsConfig.getRegion())
+                .credentialsProvider(provider)
+                .overrideConfiguration(
+                        ClientOverrideConfiguration.create().setEndpointOverride(aliyunSmsConfig.getEndpoint()))
+                .build();
     }
 
     @Bean
     public SmsClient tencentSmsClient(TencentSmsConfig tencentSmsConfig) {
         com.tencentcloudapi.common.Credential credential = new com.tencentcloudapi.common.Credential(
-            tencentSmsConfig.getSecretId(), tencentSmsConfig.getSecretKey());
+                tencentSmsConfig.getSecretId(), tencentSmsConfig.getSecretKey());
         HttpProfile httpProfile = new HttpProfile();
         httpProfile.setEndpoint(tencentSmsConfig.getEndpoint());
         ClientProfile clientProfile = new ClientProfile();
@@ -82,14 +81,13 @@ public class ServiceConfiguration {
 
     @Bean
     public SMSApiClient huaweiSmsClient(HuaweiSmsConfig huaweiSmsConfig) {
-        SMSApiCredentials credentials = new SMSApiCredentials()
-            .withAk(huaweiSmsConfig.getAppKey())
-            .withSk(huaweiSmsConfig.getAppSecret());
+        SMSApiCredentials credentials =
+                new SMSApiCredentials().withAk(huaweiSmsConfig.getAppKey()).withSk(huaweiSmsConfig.getAppSecret());
         return SMSApiClient.newBuilder()
-            .withHttpConfig(HttpConfig.getDefaultHttpConfig())
-            .withCredential(credentials)
-            .withRegion(new Region(huaweiSmsConfig.getRegion(), huaweiSmsConfig.getEndpoint()))
-            .build();
+                .withHttpConfig(HttpConfig.getDefaultHttpConfig())
+                .withCredential(credentials)
+                .withRegion(new Region(huaweiSmsConfig.getRegion(), huaweiSmsConfig.getEndpoint()))
+                .build();
     }
 
     @Bean
@@ -99,45 +97,34 @@ public class ServiceConfiguration {
         ObjectMapper mapper = new ObjectMapper();
 
         JavaTimeModule module = new JavaTimeModule();
-        module.addSerializer(LocalDateTime.class,
-            new JsonSerializer<>() {
-                @Override
-                public void serialize(LocalDateTime value, JsonGenerator gen,
-                                      SerializerProvider provider) throws IOException {
-                    long timestamp = value.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
-                    gen.writeNumber(timestamp);
-                }
-            }
-        );
-        module.addDeserializer(LocalDateTime.class,
-            new JsonDeserializer<>() {
-                @Override
-                public LocalDateTime deserialize(JsonParser p, DeserializationContext ctxt)
+        module.addSerializer(LocalDateTime.class, new JsonSerializer<>() {
+            @Override
+            public void serialize(LocalDateTime value, JsonGenerator gen, SerializerProvider provider)
                     throws IOException {
-                    long timestamp = p.getValueAsLong();
-                    return LocalDateTime.ofInstant(Instant.ofEpochMilli(timestamp),
-                        ZoneId.systemDefault());
-                }
+                long timestamp =
+                        value.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+                gen.writeNumber(timestamp);
             }
-        );
-        module.addSerializer(Instant.class,
-            new JsonSerializer<>() {
-                @Override
-                public void serialize(Instant value, JsonGenerator gen,
-                                      SerializerProvider provider) throws IOException {
-                    gen.writeNumber(value.toEpochMilli());
-                }
+        });
+        module.addDeserializer(LocalDateTime.class, new JsonDeserializer<>() {
+            @Override
+            public LocalDateTime deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+                long timestamp = p.getValueAsLong();
+                return LocalDateTime.ofInstant(Instant.ofEpochMilli(timestamp), ZoneId.systemDefault());
             }
-        );
-        module.addDeserializer(Instant.class,
-            new JsonDeserializer<>() {
-                @Override
-                public Instant deserialize(JsonParser p, DeserializationContext ctxt)
-                    throws IOException {
-                    return Instant.ofEpochMilli(p.getValueAsLong());
-                }
+        });
+        module.addSerializer(Instant.class, new JsonSerializer<>() {
+            @Override
+            public void serialize(Instant value, JsonGenerator gen, SerializerProvider provider) throws IOException {
+                gen.writeNumber(value.toEpochMilli());
             }
-        );
+        });
+        module.addDeserializer(Instant.class, new JsonDeserializer<>() {
+            @Override
+            public Instant deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+                return Instant.ofEpochMilli(p.getValueAsLong());
+            }
+        });
         mapper.registerModule(module);
         mapper.setTimeZone(TimeZone.getTimeZone("Asia/Shanghai"));
         mapper.setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL);

@@ -19,13 +19,12 @@ import com.flydeer.service.events.user.UserDisabledEvent;
 import com.flydeer.service.events.user.UserNameUpdatedEvent;
 import com.flydeer.service.oauth.model.OauthUserRecord;
 import com.flydeer.service.options.user.UserOptions;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @AllArgsConstructor
@@ -39,13 +38,12 @@ public class UserService {
 
     private final ApplicationEventPublisher eventPublisher;
 
-    public UserInfoDTO queryUser(Long userId)
-        throws UserNotFoundException, UserInvalidException, NeedVerifyException {
+    public UserInfoDTO queryUser(Long userId) throws UserNotFoundException, UserInvalidException, NeedVerifyException {
         return queryUser(userId, UserOptions.option());
     }
 
     public UserInfoDTO queryUser(Long userId, UserOptions options)
-        throws UserInvalidException, UserNotFoundException, NeedVerifyException {
+            throws UserInvalidException, UserNotFoundException, NeedVerifyException {
         UserInfoDTO user = userInfoRepository.selectById(userId);
         if (user == null) {
             throw new UserNotFoundException();
@@ -57,9 +55,11 @@ public class UserService {
             ensureVerify(user);
         }
         if (options.hasWithDelegatorIds() || options.hasWithApprovalDelegatorIds()) {
-            List<String> status = options.hasWithApprovalDelegatorIds() ? List.of(DelegateStatusEnum.ACCEPTED.name()) : null;
-            List<Long> delegatedIds = userDelegateRepository.selectDelegators(userId, status)
-                .stream().map(UserDelegateDTO::getDelegatedId).toList();
+            List<String> status =
+                    options.hasWithApprovalDelegatorIds() ? List.of(DelegateStatusEnum.ACCEPTED.name()) : null;
+            List<Long> delegatedIds = userDelegateRepository.selectDelegators(userId, status).stream()
+                    .map(UserDelegateDTO::getDelegatedId)
+                    .toList();
             user.setDelegatorIds(delegatedIds);
         }
         return user;
@@ -75,7 +75,8 @@ public class UserService {
         return userInfoRepository.insertByPhone(phone);
     }
 
-    public UserInfoDTO loginOrRegisterOauth(LoginChannelEnum channel, OauthUserRecord info) throws UserInvalidException {
+    public UserInfoDTO loginOrRegisterOauth(LoginChannelEnum channel, OauthUserRecord info)
+            throws UserInvalidException {
         UserInfoDTO exist = userInfoRepository.selectByChannelAndUid(channel, info.channelUid());
         if (exist != null) {
             ensureActive(exist);
@@ -90,8 +91,9 @@ public class UserService {
      */
     @Transactional
     public UserInfoDTO updateUserName(Long userId, String userName)
-        throws UserNotFoundException, UserInvalidException, NeedVerifyException {
-        UserInfoDTO user = queryUser(userId, UserOptions.option().requireActive().requireVerify());
+            throws UserNotFoundException, UserInvalidException, NeedVerifyException {
+        UserInfoDTO user =
+                queryUser(userId, UserOptions.option().requireActive().requireVerify());
         String oldName = user.getName();
         String name = TextUtils.trimText(userName, UserConstants.MAX_USER_NAME_LENGTH);
         UserInfoDTO dto = new UserInfoDTO();
@@ -104,8 +106,8 @@ public class UserService {
     }
 
     public UserInfoDTO bindPhone(Long userId, String phone)
-        throws UserNotFoundException, PhoneChannelOperateException, BindPhoneExceedException,
-        UserInvalidException, NeedVerifyException, PhoneAlreadyBindException {
+            throws UserNotFoundException, PhoneChannelOperateException, BindPhoneExceedException, UserInvalidException,
+                    NeedVerifyException, PhoneAlreadyBindException {
         UserInfoDTO user = queryUser(userId, UserOptions.option().requireActive());
         if (StringUtils.isNotBlank(user.getPhoneHash())) {
             throw new PhoneAlreadyBindException();
@@ -115,8 +117,8 @@ public class UserService {
         String maskedPhone = PhoneNumberUtils.maskPhone(phone);
         List<UserInfoDTO> exists = userInfoRepository.selectByPhoneHash(phoneHash);
         List<UserInfoDTO> bound = exists.stream()
-            .filter(e -> user.getChannel().equals(e.getChannel()))
-            .toList();
+                .filter(e -> user.getChannel().equals(e.getChannel()))
+                .toList();
         if (!bound.isEmpty()) {
             throw new BindPhoneExceedException();
         }
@@ -184,5 +186,4 @@ public class UserService {
             throw new PhoneChannelOperateException();
         }
     }
-
 }

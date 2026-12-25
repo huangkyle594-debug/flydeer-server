@@ -16,10 +16,9 @@ import com.flydeer.service.options.user.UserOptions;
 import com.flydeer.service.user.UserDelegateService;
 import com.flydeer.service.user.UserService;
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 @AllArgsConstructor
@@ -32,26 +31,29 @@ public class UserDelegateApiImpl implements UserDelegateApi {
     @Override
     public List<DelegateVO> queryDelegateRelation(@Valid QueryDelegateRequest request) {
         List<UserDelegateDTO> list = userDelegateService.queryDelegations(
-            request.getUserId(), request.statusNullIfEmpty(), request.getRelation());
+                request.getUserId(), request.statusNullIfEmpty(), request.getRelation());
         return UserDelegateMapping.INSTANCE.toVOList(list);
     }
 
     @Override
     public void delegate(@Valid DelegateOperateRequest request)
-        throws UserNotFoundException, UserInvalidException, DelegateSelfException, NeedVerifyException {
-        userService.queryUser(request.getOperateId(), UserOptions.option().requireActive().requireVerify());
+            throws UserNotFoundException, UserInvalidException, DelegateSelfException, NeedVerifyException {
+        userService.queryUser(
+                request.getOperateId(), UserOptions.option().requireActive().requireVerify());
         userDelegateService.delegate(request.getUserId(), request.getOperateId());
     }
 
     @Override
     public void accept(@Valid DelegateOperateRequest request)
-        throws UserNotFoundException, UserInvalidException, DelegateNotFoundException, NeedVerifyException {
-        userService.queryUser(request.getOperateId(), UserOptions.option().requireActive().requireVerify());
+            throws UserNotFoundException, UserInvalidException, DelegateNotFoundException, NeedVerifyException {
+        userService.queryUser(
+                request.getOperateId(), UserOptions.option().requireActive().requireVerify());
         userDelegateService.accept(request.getOperateId(), request.getUserId());
     }
 
     @Override
-    public void revoke(@Valid DelegateOperateRequest request) throws DelegateNotFoundException, DelegateRevokeException {
+    public void revoke(@Valid DelegateOperateRequest request)
+            throws DelegateNotFoundException, DelegateRevokeException {
         if (request.getRelation() == null) {
             throw new DelegateRevokeException();
         }

@@ -5,13 +5,12 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.flydeer.repository.mysql.dto.AtlasDTO;
 import com.flydeer.repository.mysql.entity.AtlasEntity;
+import java.util.Collections;
+import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 import org.mapstruct.factory.Mappers;
-
-import java.util.Collections;
-import java.util.List;
 
 @Mapper
 public interface AtlasMapping {
@@ -38,8 +37,7 @@ public interface AtlasMapping {
             return Collections.emptyList();
         }
         try {
-            return OBJECT_MAPPER.readValue(tagsJson, new TypeReference<>() {
-            });
+            return OBJECT_MAPPER.readValue(tagsJson, new TypeReference<>() {});
         } catch (JsonProcessingException e) {
             return Collections.emptyList();
         }

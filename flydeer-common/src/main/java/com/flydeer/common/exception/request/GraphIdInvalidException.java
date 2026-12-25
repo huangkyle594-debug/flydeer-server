@@ -9,6 +9,6 @@ public class GraphIdInvalidException extends BadRequestException {
     }
 
     public GraphIdInvalidException() {
-        this("图 ID 格式非法或已存在");
+        this("图 ID 格式非法");
     }
 }

@@ -1,6 +1,5 @@
 package com.flydeer.contract.user;
 
-
 import com.flydeer.common.exception.auth.*;
 import com.flydeer.common.exception.business.UserInvalidException;
 import com.flydeer.common.exception.business.UserNotFoundException;
@@ -15,14 +14,14 @@ public interface AuthorizationApi {
     void sendSmsCode(SendSmsCodeRequest request) throws SmsFrequencyException, SmsSendException;
 
     JwtTokenVO loginBySms(SmsLoginRequest request)
-        throws LoginFrequencyException, SmsVerifyException, UserInvalidException, TokenIssueException;
+            throws LoginFrequencyException, SmsVerifyException, UserInvalidException, TokenIssueException;
 
     OauthUrlVO oauthLoginUrl(OauthLoginRequest request) throws OauthUrlBuildException;
 
     JwtTokenVO oauthCallback(OauthCallbackRequest request)
-        throws OauthValidateException, OauthExchangeException, UserInvalidException, TokenIssueException;
+            throws OauthValidateException, OauthExchangeException, UserInvalidException, TokenIssueException;
 
     JwtTokenVO refresh(RefreshTokenRequest request)
-        throws RefreshTokenParseException, UserNotFoundException, UserInvalidException, NeedVerifyException,
-        TokenIssueException;
+            throws RefreshTokenParseException, UserNotFoundException, UserInvalidException, NeedVerifyException,
+                    TokenIssueException;
 }

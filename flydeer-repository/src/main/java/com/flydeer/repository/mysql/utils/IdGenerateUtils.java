@@ -50,9 +50,7 @@ public class IdGenerateUtils {
             sequence = 0L;
         }
         lastTimestamp = timestamp;
-        return ((timestamp - epoch) << TIMESTAMP_SHIFT)
-            | (workerId << WORKER_SHIFT)
-            | sequence;
+        return ((timestamp - epoch) << TIMESTAMP_SHIFT) | (workerId << WORKER_SHIFT) | sequence;
     }
 
     private long waitNextMillis(long timestamp) {

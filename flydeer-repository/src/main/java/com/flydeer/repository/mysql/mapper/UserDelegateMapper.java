@@ -20,7 +20,8 @@ public interface UserDelegateMapper {
 
     UserDelegateEntity selectByPrimaryKey(Long id);
 
-    int updateByExampleSelective(@Param("row") UserDelegateEntity row, @Param("example") UserDelegateEntityExample example);
+    int updateByExampleSelective(
+            @Param("row") UserDelegateEntity row, @Param("example") UserDelegateEntityExample example);
 
     int updateByExample(@Param("row") UserDelegateEntity row, @Param("example") UserDelegateEntityExample example);
 

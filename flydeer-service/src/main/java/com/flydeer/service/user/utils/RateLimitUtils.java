@@ -5,11 +5,10 @@ import com.flydeer.common.exception.frequency.SmsFrequencyException;
 import com.flydeer.service.user.config.RateLimitConfig;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import org.springframework.stereotype.Component;
-import org.springframework.util.Assert;
-
 import java.time.Duration;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.springframework.stereotype.Component;
+import org.springframework.util.Assert;
 
 @Component
 @Deprecated
@@ -21,8 +20,10 @@ public class RateLimitUtils {
 
     public RateLimitUtils(RateLimitConfig rateLimitConfig) {
         this.rateLimitConfig = rateLimitConfig;
-        this.intervalCache = Caffeine.newBuilder().expireAfterWrite(Duration.ofDays(1)).build();
-        this.dailyCache = Caffeine.newBuilder().expireAfterWrite(Duration.ofDays(1)).build();
+        this.intervalCache =
+                Caffeine.newBuilder().expireAfterWrite(Duration.ofDays(1)).build();
+        this.dailyCache =
+                Caffeine.newBuilder().expireAfterWrite(Duration.ofDays(1)).build();
     }
 
     public void checkSms(String phone, String ip) throws SmsFrequencyException {

@@ -3,13 +3,11 @@ package com.flydeer.contract.user.request;
 import com.flydeer.contract.common.request.ApiRequest;
 import com.flydeer.contract.user.enums.DelegateRelationEnum;
 import com.flydeer.contract.user.enums.DelegateStatusEnum;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import java.util.List;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.util.List;
 
 @Getter
 @Setter

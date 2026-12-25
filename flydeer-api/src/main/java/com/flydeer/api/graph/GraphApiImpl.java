@@ -12,10 +12,9 @@ import com.flydeer.contract.graph.vo.*;
 import com.flydeer.repository.postgres.dto.GraphDTO;
 import com.flydeer.service.graph.GraphService;
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 @AllArgsConstructor
@@ -25,27 +24,28 @@ public class GraphApiImpl implements GraphApi {
 
     @Override
     public List<GraphMetaVO> list(@Valid GraphListRequest request)
-        throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException, AtlasNotPublishedException {
+            throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException,
+                    AtlasNotPublishedException {
         return GraphVoMapper.toMetaVOList(graphService.list(request));
     }
 
     @Override
     public GraphVO detail(@Valid GraphIdRequest request)
-        throws GraphNotFoundException, AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException,
-        AtlasNotPublishedException {
+            throws GraphNotFoundException, AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException,
+                    AtlasNotPublishedException {
         return GraphVoMapper.toVO(graphService.detail(request.getGraphId(), request.getAllUserIds()));
     }
 
     @Override
     public GraphMetaVO save(@Valid GraphSaveRequest request)
-        throws BadRequestException,
-        GraphRevConflictException, AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException {
+            throws BadRequestException, GraphIdExistsException, GraphRevConflictException, AtlasNotFoundException,
+                    AtlasForbiddenException, AtlasNotVisibleException {
         return GraphVoMapper.toMetaVO(graphService.save(request));
     }
 
     @Override
     public GraphBatchSaveVO batchSave(@Valid GraphBatchSaveRequest request)
-        throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException, BadRequestException {
+            throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException, BadRequestException {
         List<GraphSaveResultVO> results = graphService.batchSave(request);
         int okCount = (int) results.stream().filter(GraphSaveResultVO::ok).count();
         return new GraphBatchSaveVO(okCount, results);
@@ -53,27 +53,27 @@ public class GraphApiImpl implements GraphApi {
 
     @Override
     public GraphMetaVO rename(@Valid GraphRenameRequest request)
-        throws GraphNotFoundException, AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException {
+            throws GraphNotFoundException, AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException {
         return GraphVoMapper.toMetaVO(graphService.rename(request));
     }
 
     @Override
     public GraphMetaVO move(@Valid GraphMoveRequest request)
-        throws GraphNotFoundException, GraphParentInvalidException, AtlasNotFoundException, AtlasForbiddenException,
-        AtlasNotVisibleException {
+            throws GraphNotFoundException, GraphParentInvalidException, AtlasNotFoundException, AtlasForbiddenException,
+                    AtlasNotVisibleException {
         return GraphVoMapper.toMetaVO(graphService.move(request));
     }
 
     @Override
     public GraphDeleteVO delete(@Valid GraphIdRequest request)
-        throws GraphNotFoundException, AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException {
+            throws GraphNotFoundException, AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException {
         return new GraphDeleteVO(graphService.delete(request.getGraphId(), request.getAllUserIds()));
     }
 
     @Override
     public List<GraphVO> listContent(@Valid GraphListRequest request)
-        throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException, AtlasNotPublishedException,
-        GraphContentTooLargeException {
+            throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException,
+                    AtlasNotPublishedException, GraphContentTooLargeException {
         List<GraphDTO> rows = graphService.listContent(request);
         return GraphVoMapper.toVOList(rows);
     }

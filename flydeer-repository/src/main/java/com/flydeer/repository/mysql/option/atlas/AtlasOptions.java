@@ -33,5 +33,4 @@ public class AtlasOptions extends Options<AtlasOption> {
     public Boolean hasRequireVisible() {
         return contains(AtlasOption.REQUIRE_VISIBLE);
     }
-
 }

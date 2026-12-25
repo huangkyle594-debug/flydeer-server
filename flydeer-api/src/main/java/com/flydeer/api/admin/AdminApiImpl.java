@@ -18,10 +18,9 @@ import com.flydeer.service.atlas.AtlasService;
 import com.flydeer.service.user.UserService;
 import com.github.pagehelper.PageInfo;
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 @AllArgsConstructor
@@ -39,14 +38,14 @@ public class AdminApiImpl implements AdminApi {
     public PageVO<AtlasVO> pagePendingAtlases(@Valid PageRequest<AtlasQuery> request) {
         PageInfo<AtlasDTO> pageInfo = atlasService.pagePending(request);
         List<AtlasVO> items = pageInfo.getList().stream()
-            .map(dto -> AtlasVoMapper.toVO(dto, request.getAllUserIds()))
-            .toList();
+                .map(dto -> AtlasVoMapper.toVO(dto, request.getAllUserIds()))
+                .toList();
         return new PageVO<>(items, pageInfo.isHasNextPage(), pageInfo.getTotal());
     }
 
     @Override
     public void approveAtlas(@Valid AtlasIdRequest request)
-        throws AtlasNotFoundException, AtlasApproveException, AtlasNotVisibleException, AtlasForbiddenException {
+            throws AtlasNotFoundException, AtlasApproveException, AtlasNotVisibleException, AtlasForbiddenException {
         atlasService.approvePublish(request.getAtlasId());
     }
 }

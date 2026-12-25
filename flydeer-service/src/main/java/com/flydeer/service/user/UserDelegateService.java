@@ -8,14 +8,13 @@ import com.flydeer.repository.mysql.dto.UserDelegateDTO;
 import com.flydeer.repository.mysql.repository.UserDelegateRepository;
 import com.flydeer.service.events.user.UserDeletedEvent;
 import com.flydeer.service.events.user.UserDisabledEvent;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
-
-import java.util.List;
 
 @Slf4j
 @Service
@@ -24,8 +23,7 @@ public class UserDelegateService {
 
     private final UserDelegateRepository userDelegateRepository;
 
-    public List<UserDelegateDTO> queryDelegations(
-        Long userId, List<String> status, DelegateRelationEnum relation) {
+    public List<UserDelegateDTO> queryDelegations(Long userId, List<String> status, DelegateRelationEnum relation) {
         if (DelegateRelationEnum.DELEGATED.equals(relation)) {
             return userDelegateRepository.selectDelegatees(userId, status);
         } else {
@@ -41,7 +39,7 @@ public class UserDelegateService {
         UserDelegateDTO exist = userDelegateRepository.selectDelegation(delegatorId, delegatedId, null);
         if (exist != null) {
             if (DelegateStatusEnum.PENDING.name().equals(exist.getStatus())
-                || DelegateStatusEnum.ACCEPTED.name().equals(exist.getStatus())) {
+                    || DelegateStatusEnum.ACCEPTED.name().equals(exist.getStatus())) {
                 return;
             }
             userDelegateRepository.updateDelegation(exist.getId(), DelegateStatusEnum.PENDING);

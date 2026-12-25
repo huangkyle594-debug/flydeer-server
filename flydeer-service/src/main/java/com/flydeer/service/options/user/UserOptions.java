@@ -43,7 +43,6 @@ public class UserOptions extends Options<UserOption> {
         return contains(UserOption.WITH_APPROVAL_DELEGATOR_IDS);
     }
 
-
     public UserOptions loginUsePhone() {
         add(UserOption.LOGIN_USE_PHONE);
         return this;

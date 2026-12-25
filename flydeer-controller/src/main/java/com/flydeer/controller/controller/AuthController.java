@@ -17,14 +17,13 @@ import com.flydeer.controller.aop.AuthCheck;
 import com.flydeer.controller.utils.AuthCookieUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.AllArgsConstructor;
-import org.springframework.util.StringUtils;
-import org.springframework.web.bind.annotation.*;
-
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import lombok.AllArgsConstructor;
+import org.springframework.util.StringUtils;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @AllArgsConstructor
@@ -35,10 +34,8 @@ public class AuthController {
     private final AuthCookieUtils authCookieUtils;
 
     @PostMapping("/sms/send")
-    public ApiResult<Void> sendSms(
-        @AuthCheck @RequestBody SendSmsCodeRequest request,
-        HttpServletRequest http)
-        throws SmsFrequencyException, SmsSendException {
+    public ApiResult<Void> sendSms(@AuthCheck @RequestBody SendSmsCodeRequest request, HttpServletRequest http)
+            throws SmsFrequencyException, SmsSendException {
 
         request.setIp(IpUtils.clientIp(http));
         authorizationApi.sendSmsCode(request);
@@ -47,10 +44,8 @@ public class AuthController {
 
     @PostMapping("/sms/login")
     public ApiResult<JwtTokenVO> smsLogin(
-        @AuthCheck @RequestBody SmsLoginRequest request,
-        HttpServletRequest http,
-        HttpServletResponse response)
-        throws SmsVerifyException, UserInvalidException, LoginFrequencyException, TokenIssueException {
+            @AuthCheck @RequestBody SmsLoginRequest request, HttpServletRequest http, HttpServletResponse response)
+            throws SmsVerifyException, UserInvalidException, LoginFrequencyException, TokenIssueException {
 
         request.setIp(IpUtils.clientIp(http));
         JwtTokenVO tokens = authorizationApi.loginBySms(request);
@@ -59,10 +54,8 @@ public class AuthController {
     }
 
     @GetMapping("/{provider}/authorize")
-    public ApiResult<OauthUrlVO> authorize(
-        @AuthCheck ApiRequest apiRequest,
-        @PathVariable("provider") String provider)
-        throws OauthUrlBuildException {
+    public ApiResult<OauthUrlVO> authorize(@AuthCheck ApiRequest apiRequest, @PathVariable("provider") String provider)
+            throws OauthUrlBuildException {
 
         OauthLoginRequest request = new OauthLoginRequest(apiRequest);
         request.setChannel(LoginChannelEnum.valueOf(provider.toUpperCase(Locale.ROOT)));
@@ -71,12 +64,13 @@ public class AuthController {
 
     @GetMapping("/{provider}/callback")
     public void callback(
-        @AuthCheck ApiRequest apiRequest,
-        @PathVariable("provider") String provider,
-        @RequestParam("code") String code,
-        @RequestParam("state") String state,
-        HttpServletResponse response)
-        throws IOException, OauthValidateException, OauthExchangeException, UserInvalidException, TokenIssueException {
+            @AuthCheck ApiRequest apiRequest,
+            @PathVariable("provider") String provider,
+            @RequestParam("code") String code,
+            @RequestParam("state") String state,
+            HttpServletResponse response)
+            throws IOException, OauthValidateException, OauthExchangeException, UserInvalidException,
+                    TokenIssueException {
 
         OauthCallbackRequest request = new OauthCallbackRequest(apiRequest);
         request.setChannel(LoginChannelEnum.valueOf(provider.toUpperCase(Locale.ROOT)));
@@ -86,18 +80,16 @@ public class AuthController {
         authCookieUtils.writeRefreshCookie(response, tokens);
         String redirectBase = authCookieUtils.getRedirectUrl();
         String redirect = redirectBase
-            + (redirectBase.contains("?") ? "&" : "?")
-            + "accessToken=" + URLEncoder.encode(tokens.getAccessToken(), StandardCharsets.UTF_8);
+                + (redirectBase.contains("?") ? "&" : "?")
+                + "accessToken=" + URLEncoder.encode(tokens.getAccessToken(), StandardCharsets.UTF_8);
         response.sendRedirect(redirect);
     }
 
     @PostMapping("/refresh")
     public ApiResult<JwtTokenVO> refresh(
-        @AuthCheck ApiRequest apiRequest,
-        HttpServletRequest request,
-        HttpServletResponse response)
-        throws RefreshTokenParseException, UserNotFoundException, UserInvalidException,
-        NeedLoginException, NeedVerifyException, TokenIssueException {
+            @AuthCheck ApiRequest apiRequest, HttpServletRequest request, HttpServletResponse response)
+            throws RefreshTokenParseException, UserNotFoundException, UserInvalidException, NeedLoginException,
+                    NeedVerifyException, TokenIssueException {
 
         String refresh = authCookieUtils.readRefreshCookie(request);
         if (!StringUtils.hasText(refresh)) {

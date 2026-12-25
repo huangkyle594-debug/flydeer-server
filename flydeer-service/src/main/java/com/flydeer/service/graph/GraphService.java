@@ -3,6 +3,7 @@ package com.flydeer.service.graph;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.flydeer.common.exception.AppException;
 import com.flydeer.common.exception.ErrorCodes;
 import com.flydeer.common.exception.business.AtlasForbiddenException;
 import com.flydeer.common.exception.business.AtlasNotFoundException;
@@ -11,6 +12,7 @@ import com.flydeer.common.exception.business.GraphNotFoundException;
 import com.flydeer.common.exception.request.AtlasNotPublishedException;
 import com.flydeer.common.exception.request.BadRequestException;
 import com.flydeer.common.exception.request.GraphContentTooLargeException;
+import com.flydeer.common.exception.request.GraphIdExistsException;
 import com.flydeer.common.exception.request.GraphIdInvalidException;
 import com.flydeer.common.exception.request.GraphParentInvalidException;
 import com.flydeer.common.exception.request.GraphRevConflictException;
@@ -27,15 +29,6 @@ import com.flydeer.repository.postgres.mapping.GraphMapping;
 import com.flydeer.repository.postgres.repository.GraphRepository;
 import com.flydeer.service.atlas.AtlasService;
 import com.flydeer.service.graph.config.GraphConfig;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.dao.DuplicateKeyException;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionTemplate;
-import org.springframework.util.StringUtils;
-
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -44,6 +37,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.util.StringUtils;
 
 @Slf4j
 @Service
@@ -58,10 +59,10 @@ public class GraphService {
     private final TransactionTemplate postgresTx;
 
     public GraphService(
-        GraphRepository graphRepository,
-        AtlasService atlasService,
-        GraphConfig graphConfig,
-        @Qualifier("postgresTransactionManager") PlatformTransactionManager postgresTransactionManager) {
+            GraphRepository graphRepository,
+            AtlasService atlasService,
+            GraphConfig graphConfig,
+            @Qualifier("postgresTransactionManager") PlatformTransactionManager postgresTransactionManager) {
         this.graphRepository = graphRepository;
         this.atlasService = atlasService;
         this.graphConfig = graphConfig;
@@ -69,14 +70,15 @@ public class GraphService {
     }
 
     public List<GraphDTO> list(GraphListRequest request)
-        throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException, AtlasNotPublishedException {
+            throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException,
+                    AtlasNotPublishedException {
         atlasService.requireReadable(request.getAtlasId(), request.getAllUserIds(), false);
         return graphRepository.listMetaByAtlasId(request.getAtlasId(), blankToNull(request.getKeyword()));
     }
 
     public GraphDTO detail(String graphId, List<Long> userIds)
-        throws GraphNotFoundException, AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException,
-        AtlasNotPublishedException {
+            throws GraphNotFoundException, AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException,
+                    AtlasNotPublishedException {
         GraphDTO graph = requireActiveGraph(graphId);
         atlasService.requireReadable(graph.getAtlasId(), userIds, false);
         return graph;
@@ -84,9 +86,9 @@ public class GraphService {
 
     @Transactional(transactionManager = "postgresTransactionManager")
     public GraphDTO save(GraphSaveRequest request)
-        throws GraphIdInvalidException, GraphContentTooLargeException, GraphParentInvalidException,
-        GraphRevConflictException, AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException,
-        BadRequestException {
+            throws GraphIdInvalidException, GraphIdExistsException, GraphContentTooLargeException,
+                    GraphParentInvalidException, GraphRevConflictException, AtlasNotFoundException,
+                    AtlasForbiddenException, AtlasNotVisibleException, BadRequestException {
         atlasService.requireEditable(request.getAtlasId(), request.getAllUserIds());
         validateGraphId(request.getGraphId());
         String contentJson = validateAndSerializeContent(request.getContent());
@@ -94,7 +96,7 @@ public class GraphService {
 
         GraphDTO existing = graphRepository.findByGraphIdIncludingDeleted(request.getGraphId());
         if (existing != null && existing.getDeleted() != null && existing.getDeleted() != 0) {
-            throw new GraphIdInvalidException("图 ID 已存在（含已删除）");
+            throw new GraphIdExistsException("图 ID 已存在（含已删除）");
         }
         if (existing == null) {
             return createGraph(request, contentJson);
@@ -103,8 +105,8 @@ public class GraphService {
     }
 
     public List<GraphSaveResultVO> batchSave(GraphBatchSaveRequest request)
-        throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException, BadRequestException,
-        GraphContentTooLargeException {
+            throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException, BadRequestException,
+                    GraphContentTooLargeException {
         atlasService.requireEditable(request.getAtlasId(), request.getAllUserIds());
         List<GraphBatchItemRequest> graphs = request.getGraphs();
         if (graphs.size() > graphConfig.getMaxBatchSize()) {
@@ -135,7 +137,7 @@ public class GraphService {
 
     @Transactional(transactionManager = "postgresTransactionManager")
     public GraphDTO rename(GraphRenameRequest request)
-        throws GraphNotFoundException, AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException {
+            throws GraphNotFoundException, AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException {
         GraphDTO graph = requireActiveGraph(request.getGraphId());
         atlasService.requireEditable(graph.getAtlasId(), request.getAllUserIds());
         long now = System.currentTimeMillis();
@@ -145,8 +147,8 @@ public class GraphService {
 
     @Transactional(transactionManager = "postgresTransactionManager")
     public GraphDTO move(GraphMoveRequest request)
-        throws GraphNotFoundException, GraphParentInvalidException, AtlasNotFoundException, AtlasForbiddenException,
-        AtlasNotVisibleException {
+            throws GraphNotFoundException, GraphParentInvalidException, AtlasNotFoundException, AtlasForbiddenException,
+                    AtlasNotVisibleException {
         GraphDTO graph = requireActiveGraph(request.getGraphId());
         atlasService.requireEditable(graph.getAtlasId(), request.getAllUserIds());
         validateParent(graph.getAtlasId(), graph.getGraphId(), request.getParentGraphId(), true);
@@ -157,7 +159,7 @@ public class GraphService {
 
     @Transactional(transactionManager = "postgresTransactionManager")
     public List<String> delete(String graphId, List<Long> userIds)
-        throws GraphNotFoundException, AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException {
+            throws GraphNotFoundException, AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException {
         GraphDTO graph = requireActiveGraph(graphId);
         atlasService.requireEditable(graph.getAtlasId(), userIds);
 
@@ -168,8 +170,8 @@ public class GraphService {
     }
 
     public List<GraphDTO> listContent(GraphListRequest request)
-        throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException, AtlasNotPublishedException,
-        GraphContentTooLargeException {
+            throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException,
+                    AtlasNotPublishedException, GraphContentTooLargeException {
         atlasService.requireReadable(request.getAtlasId(), request.getAllUserIds(), false);
         List<GraphDTO> rows = graphRepository.listContentByAtlasId(request.getAtlasId());
         long total = 0;
@@ -204,16 +206,7 @@ public class GraphService {
                 } catch (GraphRevConflictException e) {
                     status.setRollbackOnly();
                     return new GraphSaveResultVO(item.getGraphId(), false, e.getRev(), e.getCode());
-                } catch (GraphIdInvalidException e) {
-                    status.setRollbackOnly();
-                    return new GraphSaveResultVO(item.getGraphId(), false, item.getRev(), e.getCode());
-                } catch (GraphParentInvalidException e) {
-                    status.setRollbackOnly();
-                    return new GraphSaveResultVO(item.getGraphId(), false, item.getRev(), e.getCode());
-                } catch (GraphContentTooLargeException e) {
-                    status.setRollbackOnly();
-                    return new GraphSaveResultVO(item.getGraphId(), false, item.getRev(), e.getCode());
-                } catch (BadRequestException e) {
+                } catch (AppException e) {
                     status.setRollbackOnly();
                     return new GraphSaveResultVO(item.getGraphId(), false, item.getRev(), e.getCode());
                 } catch (RuntimeException e) {
@@ -229,11 +222,11 @@ public class GraphService {
     }
 
     private GraphDTO saveInternal(GraphSaveRequest request, String contentJson)
-        throws GraphIdInvalidException, GraphContentTooLargeException, GraphParentInvalidException,
-        GraphRevConflictException, BadRequestException {
+            throws GraphIdInvalidException, GraphIdExistsException, GraphContentTooLargeException,
+                    GraphParentInvalidException, GraphRevConflictException, BadRequestException {
         GraphDTO existing = graphRepository.findByGraphIdIncludingDeleted(request.getGraphId());
         if (existing != null && existing.getDeleted() != null && existing.getDeleted() != 0) {
-            throw new GraphIdInvalidException("图 ID 已存在（含已删除）");
+            throw new GraphIdExistsException("图 ID 已存在（含已删除）");
         }
         if (existing == null) {
             return createGraph(request, contentJson);
@@ -242,7 +235,7 @@ public class GraphService {
     }
 
     private GraphDTO createGraph(GraphSaveRequest request, String contentJson)
-        throws GraphIdInvalidException, GraphParentInvalidException, BadRequestException {
+            throws GraphIdExistsException, GraphParentInvalidException, BadRequestException {
         if (request.getRev() != null && request.getRev() != 0) {
             throw new BadRequestException("创建图时 rev 必须为 0");
         }
@@ -273,7 +266,7 @@ public class GraphService {
             insert.setUpdatedAt(now);
             graphRepository.insert(insert);
         } catch (DuplicateKeyException e) {
-            throw new GraphIdInvalidException("图 ID 已存在");
+            throw new GraphIdExistsException("图 ID 已存在");
         } catch (JsonProcessingException e) {
             throw new BadRequestException("content 不是合法 JSON");
         }
@@ -281,7 +274,7 @@ public class GraphService {
     }
 
     private GraphDTO updateGraph(GraphSaveRequest request, GraphDTO existing, String contentJson)
-        throws GraphRevConflictException, BadRequestException {
+            throws GraphRevConflictException, BadRequestException {
         if (!existing.getAtlasId().equals(request.getAtlasId())) {
             throw new BadRequestException("不允许跨图集修改归属");
         }
@@ -289,7 +282,7 @@ public class GraphService {
         int newRev = existing.getRev() + 1;
         long now = System.currentTimeMillis();
         boolean ok = graphRepository.updateContent(
-            existing.getGraphId(), request.getName().trim(), contentJson, expected, newRev, now);
+                existing.getGraphId(), request.getName().trim(), contentJson, expected, newRev, now);
         if (!ok) {
             GraphDTO current = graphRepository.findActiveByGraphId(existing.getGraphId());
             int currentRev = current == null ? existing.getRev() : current.getRev();
@@ -335,11 +328,12 @@ public class GraphService {
     }
 
     private void validateParent(Long atlasId, String graphId, String parentGraphId, boolean checkCycle)
-        throws GraphParentInvalidException {
+            throws GraphParentInvalidException {
         if (parentGraphId == null) {
             return;
         }
-        if (!StringUtils.hasText(parentGraphId) || !GRAPH_ID_PATTERN.matcher(parentGraphId).matches()) {
+        if (!StringUtils.hasText(parentGraphId)
+                || !GRAPH_ID_PATTERN.matcher(parentGraphId).matches()) {
             throw new GraphParentInvalidException();
         }
         if (parentGraphId.equals(graphId)) {
@@ -374,7 +368,8 @@ public class GraphService {
             if (link.getParentGraphId() == null) {
                 continue;
             }
-            children.computeIfAbsent(link.getParentGraphId(), k -> new ArrayList<>()).add(link.getGraphId());
+            children.computeIfAbsent(link.getParentGraphId(), k -> new ArrayList<>())
+                    .add(link.getGraphId());
         }
         List<String> ordered = new ArrayList<>();
         Set<String> visited = new HashSet<>();

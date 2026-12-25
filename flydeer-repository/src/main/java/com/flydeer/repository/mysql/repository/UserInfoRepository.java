@@ -1,22 +1,21 @@
 package com.flydeer.repository.mysql.repository;
 
+import com.flydeer.common.config.PhoneConfig;
 import com.flydeer.common.constants.UserConstants;
 import com.flydeer.common.utils.PhoneNumberUtils;
 import com.flydeer.common.utils.TextUtils;
 import com.flydeer.contract.user.enums.LoginChannelEnum;
 import com.flydeer.contract.user.enums.UserStatusEnum;
 import com.flydeer.contract.user.enums.UserVerifiedStatusEnum;
-import com.flydeer.common.config.PhoneConfig;
 import com.flydeer.repository.mysql.dto.UserInfoDTO;
 import com.flydeer.repository.mysql.entity.UserInfoEntity;
 import com.flydeer.repository.mysql.entity.UserInfoEntityExample;
 import com.flydeer.repository.mysql.mapper.UserInfoMapper;
 import com.flydeer.repository.mysql.mapping.UserInfoMapping;
 import com.flydeer.repository.mysql.utils.IdGenerateUtils;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
 
 @Repository
 @AllArgsConstructor
@@ -40,9 +39,7 @@ public class UserInfoRepository {
 
     public UserInfoDTO selectByChannelAndUid(LoginChannelEnum channel, String channelUid) {
         UserInfoEntityExample example = new UserInfoEntityExample();
-        example.createCriteria()
-            .andChannelEqualTo(channel.name())
-            .andChannelUidEqualTo(channelUid);
+        example.createCriteria().andChannelEqualTo(channel.name()).andChannelUidEqualTo(channelUid);
         List<UserInfoEntity> rows = userInfoMapper.selectByExample(example);
         if (rows.isEmpty()) {
             return null;
@@ -53,8 +50,9 @@ public class UserInfoRepository {
     public List<UserInfoDTO> selectByPhoneHash(String phoneHash) {
         UserInfoEntityExample example = new UserInfoEntityExample();
         example.createCriteria().andPhoneHashEqualTo(phoneHash);
-        return userInfoMapper.selectByExample(example)
-            .stream().map(UserInfoMapping.INSTANCE::toDto).toList();
+        return userInfoMapper.selectByExample(example).stream()
+                .map(UserInfoMapping.INSTANCE::toDto)
+                .toList();
     }
 
     public UserInfoDTO insertByPhone(String phone) {

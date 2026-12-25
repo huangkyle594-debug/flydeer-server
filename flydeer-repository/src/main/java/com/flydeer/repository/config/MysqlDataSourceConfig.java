@@ -1,6 +1,8 @@
 package com.flydeer.repository.config;
 
 import com.github.pagehelper.PageInterceptor;
+import java.util.Properties;
+import javax.sql.DataSource;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.mybatis.spring.SqlSessionFactoryBean;
 import org.mybatis.spring.SqlSessionTemplate;
@@ -14,13 +16,8 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 
-import javax.sql.DataSource;
-import java.util.Properties;
-
 @Configuration
-@MapperScan(
-    basePackages = "com.flydeer.repository.mysql.mapper",
-    sqlSessionFactoryRef = "mysqlSqlSessionFactory")
+@MapperScan(basePackages = "com.flydeer.repository.mysql.mapper", sqlSessionFactoryRef = "mysqlSqlSessionFactory")
 public class MysqlDataSourceConfig {
 
     @Bean
@@ -32,19 +29,18 @@ public class MysqlDataSourceConfig {
 
     @Bean
     @Primary
-    public DataSource mysqlDataSource(
-        @Qualifier("mysqlDataSourceProperties") DataSourceProperties properties) {
+    public DataSource mysqlDataSource(@Qualifier("mysqlDataSourceProperties") DataSourceProperties properties) {
         return properties.initializeDataSourceBuilder().build();
     }
 
     @Bean
     @Primary
-    public SqlSessionFactory mysqlSqlSessionFactory(
-        @Qualifier("mysqlDataSource") DataSource dataSource) throws Exception {
+    public SqlSessionFactory mysqlSqlSessionFactory(@Qualifier("mysqlDataSource") DataSource dataSource)
+            throws Exception {
         SqlSessionFactoryBean factory = new SqlSessionFactoryBean();
         factory.setDataSource(dataSource);
         factory.setMapperLocations(
-            new PathMatchingResourcePatternResolver().getResources("classpath*:mapper/mysql/**/*.xml"));
+                new PathMatchingResourcePatternResolver().getResources("classpath*:mapper/mysql/**/*.xml"));
         factory.setTypeAliasesPackage("com.flydeer.repository.mysql.entity");
         org.apache.ibatis.session.Configuration configuration = new org.apache.ibatis.session.Configuration();
         configuration.setMapUnderscoreToCamelCase(true);
@@ -64,14 +60,13 @@ public class MysqlDataSourceConfig {
     @Bean
     @Primary
     public SqlSessionTemplate mysqlSqlSessionTemplate(
-        @Qualifier("mysqlSqlSessionFactory") SqlSessionFactory sqlSessionFactory) {
+            @Qualifier("mysqlSqlSessionFactory") SqlSessionFactory sqlSessionFactory) {
         return new SqlSessionTemplate(sqlSessionFactory);
     }
 
     @Bean
     @Primary
-    public DataSourceTransactionManager mysqlTransactionManager(
-        @Qualifier("mysqlDataSource") DataSource dataSource) {
+    public DataSourceTransactionManager mysqlTransactionManager(@Qualifier("mysqlDataSource") DataSource dataSource) {
         return new DataSourceTransactionManager(dataSource);
     }
 }

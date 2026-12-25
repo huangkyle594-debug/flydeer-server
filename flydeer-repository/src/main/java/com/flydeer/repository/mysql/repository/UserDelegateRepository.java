@@ -6,13 +6,12 @@ import com.flydeer.repository.mysql.entity.UserDelegateEntity;
 import com.flydeer.repository.mysql.entity.UserDelegateEntityExample;
 import com.flydeer.repository.mysql.mapper.UserDelegateMapper;
 import com.flydeer.repository.mysql.mapping.UserDelegateMapping;
+import java.util.List;
+import java.util.Objects;
 import lombok.AllArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Repository;
 import org.springframework.util.CollectionUtils;
-
-import java.util.List;
-import java.util.Objects;
 
 @Repository
 @AllArgsConstructor
@@ -31,7 +30,9 @@ public class UserDelegateRepository {
         if (status != null) {
             criteria.andStatusIn(status);
         }
-        return userDelegateMapper.selectByExample(example).stream().map(UserDelegateMapping.INSTANCE::toDto).toList();
+        return userDelegateMapper.selectByExample(example).stream()
+                .map(UserDelegateMapping.INSTANCE::toDto)
+                .toList();
     }
 
     public List<UserDelegateDTO> selectDelegatees(Long userId) {
@@ -45,14 +46,15 @@ public class UserDelegateRepository {
         if (status != null) {
             criteria.andStatusIn(status);
         }
-        return userDelegateMapper.selectByExample(example).stream().map(UserDelegateMapping.INSTANCE::toDto).toList();
+        return userDelegateMapper.selectByExample(example).stream()
+                .map(UserDelegateMapping.INSTANCE::toDto)
+                .toList();
     }
 
     public UserDelegateDTO selectDelegation(Long delegatorId, Long delegatedId, String status) {
         UserDelegateEntityExample example = new UserDelegateEntityExample();
-        UserDelegateEntityExample.Criteria criteria = example.createCriteria()
-            .andDelegatorIdEqualTo(delegatorId)
-            .andDelegatedIdEqualTo(delegatedId);
+        UserDelegateEntityExample.Criteria criteria =
+                example.createCriteria().andDelegatorIdEqualTo(delegatorId).andDelegatedIdEqualTo(delegatedId);
         if (StringUtils.isNotBlank(status)) {
             criteria.andStatusEqualTo(status);
         }
@@ -80,8 +82,8 @@ public class UserDelegateRepository {
         userDelegateMapper.updateByPrimaryKeySelective(entity);
     }
 
-    public void updateByCondition(DelegateStatusEnum targetStatus,
-                                  Long delegatorId, Long delegatedId, List<String> status) {
+    public void updateByCondition(
+            DelegateStatusEnum targetStatus, Long delegatorId, Long delegatedId, List<String> status) {
         UserDelegateEntityExample example = new UserDelegateEntityExample();
         UserDelegateEntityExample.Criteria criteria = example.createCriteria();
         if (Objects.nonNull(delegatorId)) {

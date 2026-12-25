@@ -33,23 +33,23 @@ class InfrastructureConnectivityTests {
     static void requireLocalInfra() {
         assumeTrue(isPortOpen(MYSQL_HOST, MYSQL_PORT), "MySQL not reachable on " + MYSQL_HOST + ":" + MYSQL_PORT);
         assumeTrue(
-            isPortOpen(POSTGRES_HOST, POSTGRES_PORT),
-            "PostgreSQL not reachable on " + POSTGRES_HOST + ":" + POSTGRES_PORT);
+                isPortOpen(POSTGRES_HOST, POSTGRES_PORT),
+                "PostgreSQL not reachable on " + POSTGRES_HOST + ":" + POSTGRES_PORT);
         assumeTrue(isPortOpen(REDIS_HOST, REDIS_PORT), "Redis not reachable on " + REDIS_HOST + ":" + REDIS_PORT);
     }
 
     @DynamicPropertySource
     static void registerProperties(DynamicPropertyRegistry registry) {
         registry.add(
-            "spring.datasource.mysql.url",
-            () -> "jdbc:mysql://" + MYSQL_HOST + ":" + MYSQL_PORT
-                + "/flydeer?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false");
+                "spring.datasource.mysql.url",
+                () -> "jdbc:mysql://" + MYSQL_HOST + ":" + MYSQL_PORT
+                        + "/flydeer?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false");
         registry.add("spring.datasource.mysql.username", () -> "flydeer");
         registry.add("spring.datasource.mysql.password", () -> "flydeer");
         registry.add("spring.datasource.mysql.driver-class-name", () -> "com.mysql.cj.jdbc.Driver");
         registry.add(
-            "spring.datasource.postgres.url",
-            () -> "jdbc:postgresql://" + POSTGRES_HOST + ":" + POSTGRES_PORT + "/flydeer_graph");
+                "spring.datasource.postgres.url",
+                () -> "jdbc:postgresql://" + POSTGRES_HOST + ":" + POSTGRES_PORT + "/flydeer_graph");
         registry.add("spring.datasource.postgres.username", () -> "flydeer");
         registry.add("spring.datasource.postgres.password", () -> "flydeer");
         registry.add("spring.datasource.postgres.driver-class-name", () -> "org.postgresql.Driver");

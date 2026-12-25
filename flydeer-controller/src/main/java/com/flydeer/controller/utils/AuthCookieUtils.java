@@ -18,23 +18,23 @@ public class AuthCookieUtils {
 
     public void writeRefreshCookie(HttpServletResponse response, JwtTokenVO tokens) {
         ResponseCookie cookie = ResponseCookie.from(jwtTokenConfig.getRefreshCookieName(), tokens.getRefreshToken())
-            .httpOnly(true)
-            .secure(jwtTokenConfig.getRefreshCookieSecure())
-            .path(jwtTokenConfig.getRefreshCookiePath())
-            .sameSite("Lax")
-            .maxAge(jwtTokenConfig.getRefreshTokenTtl())
-            .build();
+                .httpOnly(true)
+                .secure(jwtTokenConfig.getRefreshCookieSecure())
+                .path(jwtTokenConfig.getRefreshCookiePath())
+                .sameSite("Lax")
+                .maxAge(jwtTokenConfig.getRefreshTokenTtl())
+                .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
 
     public void clearRefreshCookie(HttpServletResponse response) {
         ResponseCookie cookie = ResponseCookie.from(jwtTokenConfig.getRefreshCookieName(), "")
-            .httpOnly(true)
-            .secure(jwtTokenConfig.getRefreshCookieSecure())
-            .path(jwtTokenConfig.getRefreshCookiePath())
-            .sameSite("Lax")
-            .maxAge(0)
-            .build();
+                .httpOnly(true)
+                .secure(jwtTokenConfig.getRefreshCookieSecure())
+                .path(jwtTokenConfig.getRefreshCookiePath())
+                .sameSite("Lax")
+                .maxAge(0)
+                .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
 

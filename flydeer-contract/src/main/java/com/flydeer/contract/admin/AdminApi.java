@@ -21,5 +21,5 @@ public interface AdminApi {
 
     /** Approve publish: PENDING → PUBLISHED + visible. */
     void approveAtlas(AtlasIdRequest request)
-        throws AtlasNotFoundException, AtlasApproveException, AtlasNotVisibleException, AtlasForbiddenException;
+            throws AtlasNotFoundException, AtlasApproveException, AtlasNotVisibleException, AtlasForbiddenException;
 }

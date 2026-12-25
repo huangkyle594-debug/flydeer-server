@@ -3,8 +3,6 @@ package com.flydeer.controller.aop;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.flydeer.controller.enums.AuthRequiredLevel;
-import com.flydeer.controller.enums.AuthResolveLevel;
 import com.flydeer.common.exception.auth.AccessTokenParseException;
 import com.flydeer.common.exception.auth.NeedAdminException;
 import com.flydeer.common.exception.auth.NeedLoginException;
@@ -13,6 +11,8 @@ import com.flydeer.common.exception.business.UserInvalidException;
 import com.flydeer.contract.common.request.ApiRequest;
 import com.flydeer.contract.user.enums.DelegateRelationEnum;
 import com.flydeer.contract.user.enums.DelegateStatusEnum;
+import com.flydeer.controller.enums.AuthRequiredLevel;
+import com.flydeer.controller.enums.AuthResolveLevel;
 import com.flydeer.controller.utils.AuthCookieUtils;
 import com.flydeer.repository.mysql.dto.UserDelegateDTO;
 import com.flydeer.service.oauth.JwtTokenService;
@@ -20,6 +20,10 @@ import com.flydeer.service.oauth.model.AccessTokenClaims;
 import com.flydeer.service.user.UserDelegateService;
 import com.flydeer.service.user.config.UserConfig;
 import jakarta.servlet.http.HttpServletRequest;
+import java.io.IOException;
+import java.lang.reflect.Constructor;
+import java.util.ArrayList;
+import java.util.List;
 import org.jspecify.annotations.NonNull;
 import org.springframework.core.MethodParameter;
 import org.springframework.http.HttpInputMessage;
@@ -33,11 +37,6 @@ import org.springframework.web.bind.support.WebDataBinderFactory;
 import org.springframework.web.context.request.NativeWebRequest;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.method.support.ModelAndViewContainer;
-
-import java.io.IOException;
-import java.lang.reflect.Constructor;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Resolves {@link ApiRequest} (and subclasses) annotated with {@link AuthCheck}.
@@ -53,11 +52,11 @@ public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
     private final ObjectMapper objectMapper;
 
     public AuthArgumentResolver(
-        JwtTokenService jwtTokenService,
-        UserDelegateService userDelegateService,
-        AuthCookieUtils authCookieUtils,
-        UserConfig userConfig,
-        ObjectMapper objectMapper) {
+            JwtTokenService jwtTokenService,
+            UserDelegateService userDelegateService,
+            AuthCookieUtils authCookieUtils,
+            UserConfig userConfig,
+            ObjectMapper objectMapper) {
         this.jwtTokenService = jwtTokenService;
         this.userDelegateService = userDelegateService;
         this.authCookieUtils = authCookieUtils;
@@ -68,14 +67,17 @@ public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
     @Override
     public boolean supportsParameter(MethodParameter parameter) {
         return parameter.hasParameterAnnotation(AuthCheck.class)
-            && ApiRequest.class.isAssignableFrom(parameter.getParameterType());
+                && ApiRequest.class.isAssignableFrom(parameter.getParameterType());
     }
 
     @Override
-    public Object resolveArgument(MethodParameter parameter, ModelAndViewContainer mavContainer,
-                                  @NonNull NativeWebRequest webRequest, WebDataBinderFactory binderFactory)
-        throws AccessTokenParseException, NeedLoginException, NeedVerifyException, NeedAdminException,
-        UserInvalidException {
+    public Object resolveArgument(
+            MethodParameter parameter,
+            ModelAndViewContainer mavContainer,
+            @NonNull NativeWebRequest webRequest,
+            WebDataBinderFactory binderFactory)
+            throws AccessTokenParseException, NeedLoginException, NeedVerifyException, NeedAdminException,
+                    UserInvalidException {
 
         AuthCheck authCheck = parameter.getParameterAnnotation(AuthCheck.class);
         if (authCheck == null) {
@@ -113,7 +115,7 @@ public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
             bodyBytes = StreamUtils.copyToByteArray(httpRequest.getInputStream());
         } catch (IOException ex) {
             throw new HttpMessageNotReadableException(
-                "Failed to read request body", ex, new ServletServerHttpRequest(httpRequest));
+                    "Failed to read request body", ex, new ServletServerHttpRequest(httpRequest));
         }
 
         if (bodyBytes.length == 0) {
@@ -135,8 +137,7 @@ public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
             }
             return parsed;
         } catch (JsonProcessingException ex) {
-            throw new HttpMessageNotReadableException(
-                "JSON parse error: " + ex.getOriginalMessage(), ex, inputMessage);
+            throw new HttpMessageNotReadableException("JSON parse error: " + ex.getOriginalMessage(), ex, inputMessage);
         } catch (IOException ex) {
             throw new HttpMessageNotReadableException("Failed to read request body", ex, inputMessage);
         }
@@ -144,15 +145,17 @@ public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
 
     private static HttpMessageNotReadableException missingBody(MethodParameter parameter) {
         return new HttpMessageNotReadableException(
-            "Required request body is missing: " + parameter.getParameterType().getSimpleName(),
-            (HttpInputMessage) null);
+                "Required request body is missing: "
+                        + parameter.getParameterType().getSimpleName(),
+                (HttpInputMessage) null);
     }
 
     private static HttpMessageNotReadableException missingBody(
-        MethodParameter parameter, HttpInputMessage inputMessage) {
+            MethodParameter parameter, HttpInputMessage inputMessage) {
         return new HttpMessageNotReadableException(
-            "Required request body is missing: " + parameter.getParameterType().getSimpleName(),
-            inputMessage);
+                "Required request body is missing: "
+                        + parameter.getParameterType().getSimpleName(),
+                inputMessage);
     }
 
     private ApiRequest createEmpty(Class<?> type) {
@@ -173,7 +176,7 @@ public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
     }
 
     private AccessTokenClaims resolveClaims(AuthResolveLevel resolveLevel, HttpServletRequest httpRequest)
-        throws AccessTokenParseException {
+            throws AccessTokenParseException {
         if (resolveLevel == AuthResolveLevel.NONE || httpRequest == null) {
             return null;
         }
@@ -185,7 +188,7 @@ public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
     }
 
     private void enforceRequired(AuthRequiredLevel required, AccessTokenClaims claims)
-        throws NeedLoginException, NeedVerifyException, NeedAdminException, UserInvalidException {
+            throws NeedLoginException, NeedVerifyException, NeedAdminException, UserInvalidException {
 
         if (required == AuthRequiredLevel.ANONYMOUS) {
             return;
@@ -215,13 +218,14 @@ public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
             return;
         }
         if (resolveLevel == AuthResolveLevel.DELEGATE) {
-            List<Long> delegatedIds = userDelegateService.queryDelegations(
-                    claims.getUserId(),
-                    List.of(DelegateStatusEnum.ACCEPTED.name()),
-                    DelegateRelationEnum.DELEGATOR)
-                .stream()
-                .map(UserDelegateDTO::getDelegatedId)
-                .toList();
+            List<Long> delegatedIds = userDelegateService
+                    .queryDelegations(
+                            claims.getUserId(),
+                            List.of(DelegateStatusEnum.ACCEPTED.name()),
+                            DelegateRelationEnum.DELEGATOR)
+                    .stream()
+                    .map(UserDelegateDTO::getDelegatedId)
+                    .toList();
             List<Long> allUserIds = new ArrayList<>(delegatedIds.size() + 1);
             allUserIds.add(claims.getUserId());
             allUserIds.addAll(delegatedIds);

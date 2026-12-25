@@ -5,6 +5,6 @@ import com.flydeer.common.exception.ErrorCodes;
 public class DelegateRevokeException extends BadRequestException {
 
     public DelegateRevokeException() {
-        super(ErrorCodes.DELEGATE_REVOKE, "身份不能为空");
+        super(ErrorCodes.DELEGATE_RELATION_REQUIRED, "身份不能为空");
     }
 }

@@ -19,10 +19,9 @@ import com.flydeer.repository.mysql.dto.AtlasDTO;
 import com.flydeer.service.atlas.AtlasService;
 import com.github.pagehelper.PageInfo;
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 @AllArgsConstructor
@@ -39,14 +38,15 @@ public class AtlasApiImpl implements AtlasApi {
     public PageVO<AtlasVO> pageQuery(@Valid PageRequest<AtlasQuery> request) throws NeedLoginException {
         PageInfo<AtlasDTO> pageInfo = atlasService.pageQuery(request);
         List<AtlasVO> items = pageInfo.getList().stream()
-            .map(dto -> AtlasVoMapper.toVO(dto, request.getAllUserIds()))
-            .toList();
+                .map(dto -> AtlasVoMapper.toVO(dto, request.getAllUserIds()))
+                .toList();
         return new PageVO<>(items, pageInfo.isHasNextPage(), pageInfo.getTotal());
     }
 
     @Override
     public AtlasVO getAtlas(@Valid AtlasIdRequest request)
-        throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException, AtlasNotPublishedException {
+            throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException,
+                    AtlasNotPublishedException {
         AtlasDTO atlas = atlasService.requireReadable(request.getAtlasId(), request.getAllUserIds(), false);
         return AtlasVoMapper.toVO(atlas, request.getAllUserIds());
     }
@@ -59,20 +59,20 @@ public class AtlasApiImpl implements AtlasApi {
 
     @Override
     public AtlasVO updateAtlas(@Valid AtlasUpdateRequest request)
-        throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException {
+            throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException {
         AtlasDTO updated = atlasService.update(request);
         return AtlasVoMapper.toVO(updated, request.getAllUserIds());
     }
 
     @Override
     public void submitReview(@Valid AtlasIdRequest request)
-        throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException, AtlasPublishException {
+            throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException, AtlasPublishException {
         atlasService.submitReview(request.getAtlasId(), request.getAllUserIds());
     }
 
     @Override
     public void deleteAtlas(@Valid AtlasIdRequest request)
-        throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException {
+            throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException {
         atlasService.delete(request.getAtlasId(), request.getAllUserIds());
     }
 }

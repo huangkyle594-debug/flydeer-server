@@ -8,15 +8,14 @@ import com.tencentcloudapi.sms.v20210111.SmsClient;
 import com.tencentcloudapi.sms.v20210111.models.SendSmsRequest;
 import com.tencentcloudapi.sms.v20210111.models.SendSmsResponse;
 import com.tencentcloudapi.sms.v20210111.models.SendStatus;
+import java.security.SecureRandom;
+import java.time.Duration;
+import java.util.Optional;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.Strings;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
-
-import java.security.SecureRandom;
-import java.time.Duration;
-import java.util.Optional;
 
 @Slf4j
 @Component("tencent")
@@ -38,22 +37,22 @@ public class TencentSmsProvider implements SmsProvider {
         request.setSmsSdkAppId(tencentSmsConfig.getSdkAppId());
         request.setSignName(tencentSmsConfig.getSignName());
         request.setTemplateId(tencentSmsConfig.getTemplateId());
-        request.setTemplateParamSet(new String[]{code, String.valueOf(tencentSmsConfig.getTemplateExpireMinutes())});
-        request.setPhoneNumberSet(new String[]{toE164(phone)});
+        request.setTemplateParamSet(new String[] {code, String.valueOf(tencentSmsConfig.getTemplateExpireMinutes())});
+        request.setPhoneNumberSet(new String[] {toE164(phone)});
 
         try {
             SendSmsResponse response = tencentSmsClient.SendSms(request);
             Optional.ofNullable(response)
-                .map(this::firstStatus)
-                .filter(e -> OK.equals(e.getCode()))
-                .orElseThrow(SmsSendException::new);
+                    .map(this::firstStatus)
+                    .filter(e -> OK.equals(e.getCode()))
+                    .orElseThrow(SmsSendException::new);
         } catch (TencentCloudSDKException e) {
             log.warn("Tencent SendSms failed: {}", e.getErrorCode());
             throw new SmsSendException();
         }
         stringRedisTemplate
-            .opsForValue()
-            .set(codeKey(phone), code, Duration.ofSeconds(tencentSmsConfig.getValidTimeSeconds()));
+                .opsForValue()
+                .set(codeKey(phone), code, Duration.ofSeconds(tencentSmsConfig.getValidTimeSeconds()));
     }
 
     @Override
@@ -81,10 +80,10 @@ public class TencentSmsProvider implements SmsProvider {
 
     private SendStatus firstStatus(SendSmsResponse response) {
         return Optional.ofNullable(response)
-            .map(SendSmsResponse::getSendStatusSet)
-            .filter(e -> e.length != 0)
-            .map(e -> e[0])
-            .orElse(null);
+                .map(SendSmsResponse::getSendStatusSet)
+                .filter(e -> e.length != 0)
+                .map(e -> e[0])
+                .orElse(null);
     }
 
     private static String codeKey(String phone) {

@@ -15,10 +15,9 @@ import com.flydeer.repository.mysql.mapping.AtlasMapping;
 import com.flydeer.repository.mysql.option.atlas.AtlasOptions;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
 
 @Repository
 @AllArgsConstructor
@@ -28,7 +27,7 @@ public class AtlasRepository {
     private final AtlasExtMapper atlasExtMapper;
 
     public AtlasDTO queryById(Long atlasId, List<Long> userIds, AtlasOptions options)
-        throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException {
+            throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException {
         AtlasEntity entity = atlasMapper.selectByPrimaryKey(atlasId);
         if (options.hasRequireExist()) {
             ensureExist(entity);

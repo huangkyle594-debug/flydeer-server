@@ -18,11 +18,11 @@ public interface UserMangeApi {
      * Update display name and re-issue tokens with the new name claim.
      */
     JwtTokenVO updateName(UpdateUserNameRequest request)
-        throws UserNotFoundException, UserInvalidException, NeedVerifyException, TokenIssueException;
+            throws UserNotFoundException, UserInvalidException, NeedVerifyException, TokenIssueException;
 
-    JwtTokenVO bindPhone(BindPhoneRequest request) throws UserNotFoundException, SmsVerifyException,
-        UserInvalidException, BindPhoneExceedException, PhoneChannelOperateException, NeedVerifyException,
-        TokenIssueException, PhoneAlreadyBindException;
+    JwtTokenVO bindPhone(BindPhoneRequest request)
+            throws UserNotFoundException, SmsVerifyException, UserInvalidException, BindPhoneExceedException,
+                    PhoneChannelOperateException, NeedVerifyException, TokenIssueException, PhoneAlreadyBindException;
 
     /**
      * Self-cancel: delete account + {@code UserDeletedEvent}.

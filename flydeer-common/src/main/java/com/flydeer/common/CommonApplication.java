@@ -11,5 +11,4 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 @ComponentScan(basePackageClasses = CommonApplication.class)
 @EnableConfigurationProperties({PhoneConfig.class})
-public class CommonApplication {
-}
+public class CommonApplication {}

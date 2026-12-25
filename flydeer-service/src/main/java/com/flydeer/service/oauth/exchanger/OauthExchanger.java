@@ -4,7 +4,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.flydeer.common.exception.auth.OauthExchangeException;
 import com.flydeer.common.exception.auth.OauthValidateException;
 import com.flydeer.service.oauth.model.OauthUserRecord;
-
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 

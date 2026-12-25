@@ -5,11 +5,10 @@ import com.flydeer.repository.postgres.dto.GraphParentLink;
 import com.flydeer.repository.postgres.entity.GraphEntity;
 import com.flydeer.repository.postgres.mapper.GraphMapper;
 import com.flydeer.repository.postgres.mapping.GraphMapping;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
 
 @Repository
 @AllArgsConstructor
@@ -42,8 +41,8 @@ public class GraphRepository {
         graphMapper.insert(entity);
     }
 
-    public boolean updateContent(String graphId, String name, String contentJson, int expectedRev, int newRev,
-        long updatedAt) {
+    public boolean updateContent(
+            String graphId, String name, String contentJson, int expectedRev, int newRev, long updatedAt) {
         return graphMapper.updateContent(graphId, name, contentJson, expectedRev, newRev, updatedAt) > 0;
     }
 

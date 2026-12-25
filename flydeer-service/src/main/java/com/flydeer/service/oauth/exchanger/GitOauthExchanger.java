@@ -6,18 +6,17 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.flydeer.service.oauth.config.GitOauthConfig;
 import com.flydeer.service.oauth.config.OauthConfig;
 import com.flydeer.service.oauth.model.OauthUserRecord;
-import lombok.AllArgsConstructor;
-import org.springframework.util.Assert;
-import org.springframework.util.StringUtils;
-import org.springframework.web.client.RestClient;
-
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import lombok.AllArgsConstructor;
+import org.springframework.util.Assert;
+import org.springframework.util.StringUtils;
+import org.springframework.web.client.RestClient;
 
 @AllArgsConstructor
 public abstract class GitOauthExchanger implements OauthExchanger {
@@ -33,10 +32,13 @@ public abstract class GitOauthExchanger implements OauthExchanger {
         String state = signState("GITHUB:" + System.currentTimeMillis(), oauthConfig.getSecret());
         StringBuilder sb = new StringBuilder();
         sb.append(getGitOauthConfig().getAuthorizeUrl())
-            .append("?client_id=").append(enc(getGitOauthConfig().getClientId()))
-            .append("&redirect_uri=").append(enc(getGitOauthConfig().getRedirectUri()))
-            .append("&response_type=code")
-            .append("&state=").append(enc(state));
+                .append("?client_id=")
+                .append(enc(getGitOauthConfig().getClientId()))
+                .append("&redirect_uri=")
+                .append(enc(getGitOauthConfig().getRedirectUri()))
+                .append("&response_type=code")
+                .append("&state=")
+                .append(enc(state));
         if (StringUtils.hasText(getGitOauthConfig().getScope())) {
             sb.append("&scope=").append(enc(getGitOauthConfig().getScope()));
         }

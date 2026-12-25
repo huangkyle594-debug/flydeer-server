@@ -6,11 +6,10 @@ import com.flydeer.common.exception.auth.OauthValidateException;
 import com.flydeer.contract.user.enums.LoginChannelEnum;
 import com.flydeer.service.oauth.exchanger.OauthExchanger;
 import com.flydeer.service.oauth.model.OauthUserRecord;
+import java.util.Map;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-
-import java.util.Map;
 
 @Slf4j
 @Service

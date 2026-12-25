@@ -22,6 +22,8 @@ import com.flydeer.service.events.user.UserDeletedEvent;
 import com.flydeer.service.events.user.UserNameUpdatedEvent;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageInfo;
+import java.util.LinkedHashSet;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
@@ -29,9 +31,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.util.StringUtils;
-
-import java.util.LinkedHashSet;
-import java.util.List;
 
 @Slf4j
 @Service
@@ -48,7 +47,7 @@ public class AtlasService {
     public PageInfo<AtlasDTO> pageQuery(PageRequest<AtlasQuery> request) throws NeedLoginException {
         AtlasQuery query = request.getQuery();
         boolean ownScope = AtlasPermissionScopeEnum.CREATED == query.getScope()
-            || AtlasPermissionScopeEnum.MANAGED == query.getScope();
+                || AtlasPermissionScopeEnum.MANAGED == query.getScope();
         if (ownScope) {
             if (request.getUserId() == null) {
                 throw new NeedLoginException();
@@ -78,8 +77,10 @@ public class AtlasService {
     }
 
     public AtlasDTO queryById(Long atlasId, List<Long> userIds, Boolean isAdmin)
-        throws AtlasForbiddenException, AtlasNotFoundException, AtlasNotVisibleException, AtlasNotPublishedException {
-        AtlasDTO atlas = atlasRepository.queryById(atlasId, userIds, AtlasOptions.option().requireExist().requireVisible());
+            throws AtlasForbiddenException, AtlasNotFoundException, AtlasNotVisibleException,
+                    AtlasNotPublishedException {
+        AtlasDTO atlas = atlasRepository.queryById(
+                atlasId, userIds, AtlasOptions.option().requireExist().requireVisible());
         if (!isAdmin) {
             if (userIds == null || !userIds.contains(atlas.getAuthorId())) {
                 ensurePublished(atlas);
@@ -92,8 +93,10 @@ public class AtlasService {
      * Graph-service read gate: owner/delegate may read drafts; others need published + visible.
      */
     public AtlasDTO requireReadable(Long atlasId, List<Long> userIds, boolean isAdmin)
-        throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException, AtlasNotPublishedException {
-        AtlasDTO atlas = atlasRepository.queryById(atlasId, userIds, AtlasOptions.option().requireExist());
+            throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException,
+                    AtlasNotPublishedException {
+        AtlasDTO atlas = atlasRepository.queryById(
+                atlasId, userIds, AtlasOptions.option().requireExist());
         if (isAdmin) {
             return atlas;
         }
@@ -112,8 +115,9 @@ public class AtlasService {
      * Graph-service write gate: author or delegate only.
      */
     public AtlasDTO requireEditable(Long atlasId, List<Long> userIds)
-        throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException {
-        return atlasRepository.queryById(atlasId, userIds, AtlasOptions.option().requireExist().requireEditable());
+            throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException {
+        return atlasRepository.queryById(
+                atlasId, userIds, AtlasOptions.option().requireExist().requireEditable());
     }
 
     public AtlasDTO create(AtlasCreateRequest request) {
@@ -129,9 +133,11 @@ public class AtlasService {
     }
 
     public AtlasDTO update(AtlasUpdateRequest request)
-        throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException {
-        AtlasDTO exist = atlasRepository.queryById(request.getAtlasId(), request.getAllUserIds(),
-            AtlasOptions.option().requireExist().requireEditable());
+            throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException {
+        AtlasDTO exist = atlasRepository.queryById(
+                request.getAtlasId(),
+                request.getAllUserIds(),
+                AtlasOptions.option().requireExist().requireEditable());
 
         AtlasDTO update = new AtlasDTO();
         update.setId(exist.getId());
@@ -156,9 +162,9 @@ public class AtlasService {
     }
 
     public void submitReview(Long atlasId, List<Long> userIds)
-        throws AtlasNotFoundException, AtlasForbiddenException, AtlasPublishException, AtlasNotVisibleException {
-        AtlasDTO exist = atlasRepository.queryById(atlasId, userIds,
-            AtlasOptions.option().requireExist().requireEditable());
+            throws AtlasNotFoundException, AtlasForbiddenException, AtlasPublishException, AtlasNotVisibleException {
+        AtlasDTO exist = atlasRepository.queryById(
+                atlasId, userIds, AtlasOptions.option().requireExist().requireEditable());
         if (!AtlasStatus.DRAFT.name().equals(exist.getStatus())) {
             throw new AtlasPublishException();
         }
@@ -172,8 +178,9 @@ public class AtlasService {
      * Admin approve: PENDING → PUBLISHED and mark visible.
      */
     public void approvePublish(Long atlasId)
-        throws AtlasNotFoundException, AtlasApproveException, AtlasNotVisibleException, AtlasForbiddenException {
-        AtlasDTO exist = atlasRepository.queryById(atlasId, null, AtlasOptions.option().requireExist());
+            throws AtlasNotFoundException, AtlasApproveException, AtlasNotVisibleException, AtlasForbiddenException {
+        AtlasDTO exist =
+                atlasRepository.queryById(atlasId, null, AtlasOptions.option().requireExist());
         if (!AtlasStatus.PENDING.name().equals(exist.getStatus())) {
             throw new AtlasApproveException();
         }
@@ -185,9 +192,9 @@ public class AtlasService {
     }
 
     public void delete(Long atlasId, List<Long> userIds)
-        throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException {
-        atlasRepository.queryById(atlasId, userIds,
-            AtlasOptions.option().requireExist().requireEditable());
+            throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException {
+        atlasRepository.queryById(
+                atlasId, userIds, AtlasOptions.option().requireExist().requireEditable());
         atlasRepository.deleteById(atlasId);
     }
 

@@ -1,20 +1,14 @@
 package com.flydeer.common.exception.request;
 
 import com.flydeer.common.exception.ErrorCodes;
-import lombok.Getter;
 
-@Getter
-public class BadRequestException extends Exception {
-
-    private final int code;
+public class BadRequestException extends RequestException {
 
     public BadRequestException(int code, String message) {
-        super(message);
-        this.code = code;
+        super(code, message);
     }
 
     public BadRequestException(String message) {
-        super(message);
-        this.code = ErrorCodes.BAD_REQUEST;
+        super(ErrorCodes.BAD_REQUEST, message);
     }
 }

@@ -1,6 +1,5 @@
 package com.flydeer.service.sms.config;
 
-
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -21,11 +20,13 @@ public class AliyunSmsConfig {
      * 号码认证控制台赠送模板 CODE，例如 100001。
      */
     private String templateCode;
+
     private String region = "cn-shanghai";
     /**
      * 固定为 dypnsapi.aliyuncs.com。
      */
     private String endpoint = "dypnsapi.aliyuncs.com";
+
     private String countryCode = "86";
 
     /**

@@ -429,7 +429,7 @@ curl -X POST http://localhost:8080/api/v1/admin/atlas/pending \
 
 - **路由**：`POST /api/v1/admin/atlas/approve`
 - **鉴权**：`ADMIN`
-- **逻辑**：仅 `PENDING` → `PUBLISHED`，并置 `visible=1`；非待审状态失败（`42030`）
+- **逻辑**：仅 `PENDING` → `PUBLISHED`，并置 `visible=1`；非待审状态失败（`40402`）
 - **注意**：成功后对外列表/详情可读（在可见规则下）
 
 **Request Body**
