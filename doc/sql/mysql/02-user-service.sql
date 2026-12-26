@@ -1,6 +1,6 @@
 -- User service schema
 -- user_info.id: application-assigned snowflake (not AUTO_INCREMENT)
--- user_delegate.id: internal AUTO_INCREMENT from 1, not exposed via API
+-- user_delegate.id: AUTO_INCREMENT from 1, exposed as delegation id
 
 CREATE TABLE IF NOT EXISTS `user_info` (
     `id`           BIGINT       NOT NULL COMMENT 'application-assigned id',
@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS `user_delegate` (
     `id`           BIGINT       NOT NULL AUTO_INCREMENT,
     `delegator_id` BIGINT       NOT NULL COMMENT 'delegator user id',
     `delegated_id` BIGINT       NOT NULL COMMENT 'delegated user id',
-    `status`       VARCHAR(16)  NOT NULL COMMENT 'PENDING | ACCEPTED | REVOKED',
+    `status`       VARCHAR(16)  NOT NULL COMMENT 'PENDING | ACCEPTED | REVOKE',
     `created_at`   DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updated_at`   DATETIME(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
     PRIMARY KEY (`id`),

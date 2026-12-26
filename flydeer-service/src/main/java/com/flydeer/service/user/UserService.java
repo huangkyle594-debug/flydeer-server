@@ -17,6 +17,7 @@ import com.flydeer.service.events.user.UserNameUpdatedEvent;
 import com.flydeer.service.oauth.model.OauthUserRecord;
 import com.flydeer.service.options.user.UserOptions;
 import com.flydeer.service.user.config.UserConfig;
+import java.util.Collection;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -50,6 +51,10 @@ public class UserService {
             ensureVerify(user);
         }
         return user;
+    }
+
+    public List<UserInfoDTO> queryUsers(Collection<Long> userIds) {
+        return userInfoRepository.selectByIds(userIds);
     }
 
     @Transactional

@@ -13,6 +13,8 @@ import com.flydeer.contract.user.AuthContextApi;
 import com.flydeer.contract.user.AuthTokenApi;
 import com.flydeer.contract.user.vo.AccessTokenContext;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import jakarta.validation.Validator;
 import java.io.IOException;
 import java.lang.reflect.Constructor;
 import java.util.ArrayList;
@@ -24,7 +26,11 @@ import org.springframework.http.server.ServletServerHttpRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StreamUtils;
 import org.springframework.util.StringUtils;
+import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.validation.DataBinder;
+import org.springframework.validation.SmartValidator;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.ServletRequestDataBinder;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.support.WebDataBinderFactory;
@@ -43,16 +49,19 @@ public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
     private final AuthContextApi authContextApi;
     private final AuthCookieSupport authCookieSupport;
     private final ObjectMapper objectMapper;
+    private final Validator validator;
 
     public AuthArgumentResolver(
             AuthTokenApi authTokenApi,
             AuthContextApi authContextApi,
             AuthCookieSupport authCookieSupport,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            Validator validator) {
         this.authTokenApi = authTokenApi;
         this.authContextApi = authContextApi;
         this.authCookieSupport = authCookieSupport;
         this.objectMapper = objectMapper;
+        this.validator = validator;
     }
 
     @Override
@@ -82,7 +91,42 @@ public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
         if (claims != null) {
             fillRequest(apiRequest, claims, authCheck.resolve());
         }
+        validateIfNeeded(parameter, apiRequest);
         return apiRequest;
+    }
+
+    private void validateIfNeeded(MethodParameter parameter, ApiRequest apiRequest)
+            throws MethodArgumentNotValidException {
+        if (!parameter.hasParameterAnnotation(Valid.class) && !parameter.hasParameterAnnotation(Validated.class)) {
+            return;
+        }
+        String objectName = parameter.getParameterName() == null ? "request" : parameter.getParameterName();
+        BeanPropertyBindingResult errors = new BeanPropertyBindingResult(apiRequest, objectName);
+        if (validator instanceof SmartValidator smartValidator) {
+            smartValidator.validate(apiRequest, errors, validationHints(parameter));
+        } else {
+            validator.validate(apiRequest).forEach(violation -> {
+                String field = violation.getPropertyPath().toString();
+                String code = violation
+                        .getConstraintDescriptor()
+                        .getAnnotation()
+                        .annotationType()
+                        .getSimpleName();
+                if (field.isEmpty()) {
+                    errors.reject(code, violation.getMessage());
+                } else {
+                    errors.rejectValue(field, code, violation.getMessage());
+                }
+            });
+        }
+        if (errors.hasErrors()) {
+            throw new MethodArgumentNotValidException(parameter, errors);
+        }
+    }
+
+    private static Object[] validationHints(MethodParameter parameter) {
+        Validated validated = parameter.getParameterAnnotation(Validated.class);
+        return validated == null ? new Object[0] : validated.value();
     }
 
     private ApiRequest resolveInput(

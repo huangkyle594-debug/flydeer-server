@@ -11,6 +11,7 @@ import com.flydeer.repository.mysql.entity.UserInfoEntityExample;
 import com.flydeer.repository.mysql.mapper.UserInfoMapper;
 import com.flydeer.repository.mysql.mapping.UserInfoMapping;
 import com.flydeer.repository.mysql.utils.IdGenerateUtils;
+import java.util.Collection;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Repository;
@@ -33,6 +34,17 @@ public class UserInfoRepository {
             return null;
         }
         return UserInfoMapping.INSTANCE.toDto(rows.getFirst());
+    }
+
+    public List<UserInfoDTO> selectByIds(Collection<Long> userIds) {
+        if (userIds == null || userIds.isEmpty()) {
+            return List.of();
+        }
+        UserInfoEntityExample example = new UserInfoEntityExample();
+        example.createCriteria().andIdIn(List.copyOf(userIds));
+        return userInfoMapper.selectByExample(example).stream()
+                .map(UserInfoMapping.INSTANCE::toDto)
+                .toList();
     }
 
     public UserInfoDTO selectByChannelAndUid(LoginChannelEnum channel, String channelUid) {

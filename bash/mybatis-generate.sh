@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 运行 MyBatis Generator（覆盖 repository 下 entity/mapper/xml）
-# 前提：MySQL 已启动且已执行 doc/sql 建表
+# 前提：MySQL 已启动且已执行 doc/sql/mysql 建表
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

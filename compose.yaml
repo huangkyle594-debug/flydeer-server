@@ -11,10 +11,7 @@ services:
       - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./doc/sql/02-user-service.sql:/docker-entrypoint-initdb.d/02-user-service.sql:ro
-      - ./doc/sql/03-atlas.sql:/docker-entrypoint-initdb.d/03-atlas.sql:ro
-      - ./doc/sql/migrations/001_user_info_phone_hash.sql:/docker-entrypoint-initdb.d/04-user-info-phone-hash.sql:ro
-      - ./doc/sql/migrations/002_user_info_avatar_bio.sql:/docker-entrypoint-initdb.d/05-user-info-avatar-bio.sql:ro
+      - ./doc/sql/mysql:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -proot"]
       interval: 10s
