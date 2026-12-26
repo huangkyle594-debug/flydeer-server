@@ -19,10 +19,6 @@ public class ListDelegationRequest extends ApiRequest {
     @NotNull(message = "身份不能为空")
     private DelegateRelationEnum relation;
 
-    public ListDelegationRequest(ApiRequest auth) {
-        super(auth);
-    }
-
     public List<String> statusNullIfEmpty() {
         if (status == null || status.isEmpty()) {
             return null;

@@ -19,7 +19,4 @@ public class BindPhoneRequest extends ApiRequest {
     @NotBlank(message = "验证码不能为空")
     private String code;
 
-    public BindPhoneRequest(ApiRequest auth) {
-        super(auth);
-    }
 }

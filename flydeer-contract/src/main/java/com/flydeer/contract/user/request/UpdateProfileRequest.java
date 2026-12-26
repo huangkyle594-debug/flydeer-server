@@ -19,7 +19,4 @@ public class UpdateProfileRequest extends ApiRequest {
     /** Null means leave unchanged; empty string clears. */
     private String bio;
 
-    public UpdateProfileRequest(ApiRequest auth) {
-        super(auth);
-    }
 }
