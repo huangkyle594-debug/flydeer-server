@@ -21,14 +21,4 @@ public class ApiRequest {
     private String displayName;
 
     private List<Long> allUserIds;
-
-    public ApiRequest(ApiRequest auth) {
-        if (auth == null) {
-            return;
-        }
-        this.userId = auth.userId;
-        this.verified = auth.verified;
-        this.displayName = auth.displayName;
-        this.allUserIds = auth.allUserIds;
-    }
 }

@@ -14,8 +14,4 @@ public class DisableUserRequest extends ApiRequest {
     /** Target user id to disable; filled from the path. */
     @NotNull(message = "用户ID不能为空")
     private Long userIdToDisable;
-
-    public DisableUserRequest(ApiRequest auth) {
-        super(auth);
-    }
 }

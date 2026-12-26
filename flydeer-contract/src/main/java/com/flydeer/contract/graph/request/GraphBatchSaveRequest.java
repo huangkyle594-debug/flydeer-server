@@ -22,8 +22,4 @@ public class GraphBatchSaveRequest extends ApiRequest {
     @Size(max = 20, message = "单次最多保存20张图")
     @Valid
     private List<GraphBatchItemRequest> graphs;
-
-    public GraphBatchSaveRequest(ApiRequest auth) {
-        super(auth);
-    }
 }

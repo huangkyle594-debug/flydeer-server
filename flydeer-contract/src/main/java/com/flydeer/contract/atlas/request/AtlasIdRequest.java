@@ -13,8 +13,4 @@ public class AtlasIdRequest extends ApiRequest {
 
     @NotNull(message = "图集ID不能为空")
     private Long atlasId;
-
-    public AtlasIdRequest(ApiRequest auth) {
-        super(auth);
-    }
 }

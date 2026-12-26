@@ -9,7 +9,11 @@ public final class AtlasListMapping {
     private AtlasListMapping() {}
 
     public static PageRequest<AtlasQuery> toPageRequest(AtlasListRequest request) {
-        PageRequest<AtlasQuery> page = new PageRequest<>(request);
+        PageRequest<AtlasQuery> page = new PageRequest<>();
+        page.setUserId(request.getUserId());
+        page.setVerified(request.isVerified());
+        page.setDisplayName(request.getDisplayName());
+        page.setAllUserIds(request.getAllUserIds());
         AtlasQuery query = new AtlasQuery();
         query.setKeyword(request.getKeyword());
         query.setScope(request.getScope());

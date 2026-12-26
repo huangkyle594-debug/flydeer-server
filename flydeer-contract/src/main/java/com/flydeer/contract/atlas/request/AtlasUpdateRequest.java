@@ -23,8 +23,4 @@ public class AtlasUpdateRequest extends ApiRequest {
     private String description;
 
     private List<@Size(max = 20, message = "标签最多20个字符") String> tags;
-
-    public AtlasUpdateRequest(ApiRequest auth) {
-        super(auth);
-    }
 }

@@ -30,8 +30,4 @@ public class AtlasListRequest extends ApiRequest {
 
     @Max(value = 100, message = "分页查询最大值为100")
     private Integer pageSize = 10;
-
-    public AtlasListRequest(ApiRequest auth) {
-        super(auth);
-    }
 }

@@ -21,8 +21,4 @@ public class OauthCallbackRequest extends ApiRequest {
 
     @NotBlank(message = "签名不能为空")
     private String state;
-
-    public OauthCallbackRequest(ApiRequest auth) {
-        super(auth);
-    }
 }

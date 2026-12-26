@@ -13,8 +13,4 @@ public class RefreshTokenRequest extends ApiRequest {
 
     @NotBlank(message = "鉴权信息不能为空")
     private String refreshToken;
-
-    public RefreshTokenRequest(ApiRequest auth) {
-        super(auth);
-    }
 }

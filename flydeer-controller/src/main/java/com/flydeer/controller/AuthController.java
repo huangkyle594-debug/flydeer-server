@@ -12,7 +12,6 @@ import com.flydeer.common.exception.auth.TokenIssueException;
 import com.flydeer.common.exception.business.UserInvalidException;
 import com.flydeer.common.exception.business.UserNotFoundException;
 import com.flydeer.common.exception.request.OauthProviderInvalidException;
-import com.flydeer.contract.common.request.ApiRequest;
 import com.flydeer.contract.common.response.ApiResult;
 import com.flydeer.contract.user.AuthorizationApi;
 import com.flydeer.contract.user.enums.LoginChannelEnum;
@@ -62,23 +61,22 @@ public class AuthController {
     }
 
     @GetMapping("/oauth/{provider}")
-    public ApiResult<OauthUrlVO> authorize(@AuthCheck ApiRequest apiRequest, @PathVariable("provider") String provider)
+    public ApiResult<OauthUrlVO> authorize(
+            @AuthCheck OauthLoginRequest request, @PathVariable("provider") String provider)
             throws OauthProviderInvalidException, OauthUrlBuildException {
-        OauthLoginRequest request = new OauthLoginRequest(apiRequest);
         request.setChannel(LoginChannelEnum.requireOauthProvider(provider));
         return ApiResult.ok(authorizationApi.oauthLoginUrl(request));
     }
 
     @GetMapping("/oauth/{provider}/callback")
     public void callback(
-            @AuthCheck ApiRequest apiRequest,
+            @AuthCheck OauthCallbackRequest request,
             @PathVariable("provider") String provider,
             @RequestParam("code") String code,
             @RequestParam("state") String state,
             HttpServletResponse response)
             throws IOException, OauthProviderInvalidException, OauthValidateException, OauthExchangeException,
                     UserInvalidException, TokenIssueException {
-        OauthCallbackRequest request = new OauthCallbackRequest(apiRequest);
         request.setChannel(LoginChannelEnum.requireOauthProvider(provider));
         request.setCode(code);
         request.setState(state);
@@ -89,14 +87,13 @@ public class AuthController {
 
     @PostMapping("/sessions/refresh")
     public ApiResult<JwtTokenVO> refresh(
-            @AuthCheck ApiRequest apiRequest, HttpServletRequest request, HttpServletResponse response)
+            @AuthCheck RefreshTokenRequest refreshRequest, HttpServletRequest request, HttpServletResponse response)
             throws RefreshTokenParseException, UserNotFoundException, UserInvalidException, NeedLoginException,
                     NeedVerifyException, TokenIssueException {
         String refresh = authCookieSupport.readRefreshCookie(request);
         if (!StringUtils.hasText(refresh)) {
             throw new NeedLoginException();
         }
-        RefreshTokenRequest refreshRequest = new RefreshTokenRequest(apiRequest);
         refreshRequest.setRefreshToken(refresh);
         JwtTokenVO tokens = authorizationApi.refresh(refreshRequest);
         authCookieSupport.writeRefreshCookie(response, tokens);

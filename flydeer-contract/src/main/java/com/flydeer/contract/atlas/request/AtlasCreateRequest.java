@@ -22,10 +22,6 @@ public class AtlasCreateRequest extends ApiRequest {
 
     private List<@Size(max = 20, message = "标签最多20个字符") String> tags;
 
-    public AtlasCreateRequest(ApiRequest auth) {
-        super(auth);
-    }
-
     /** User display name from JWT ({@link ApiRequest#getDisplayName()}), not the atlas title. */
     public String getAuthorName() {
         return getDisplayName();

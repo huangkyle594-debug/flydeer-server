@@ -15,8 +15,4 @@ public class GraphListRequest extends ApiRequest {
     private Long atlasId;
 
     private String keyword;
-
-    public GraphListRequest(ApiRequest auth) {
-        super(auth);
-    }
 }

@@ -13,5 +13,4 @@ public class DelegationIdRequest extends ApiRequest {
 
     @NotNull(message = "委托ID不能为空")
     private Long delegationId;
-
 }

@@ -18,8 +18,4 @@ public class GraphRenameRequest extends ApiRequest {
     @NotBlank(message = "图名不能为空")
     @Size(max = 64, message = "图名最长64")
     private String name;
-
-    public GraphRenameRequest(ApiRequest auth) {
-        super(auth);
-    }
 }

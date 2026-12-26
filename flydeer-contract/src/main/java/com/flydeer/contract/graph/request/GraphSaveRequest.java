@@ -31,8 +31,4 @@ public class GraphSaveRequest extends ApiRequest {
 
     @NotNull(message = "content不能为空")
     private JsonNode content;
-
-    public GraphSaveRequest(ApiRequest auth) {
-        super(auth);
-    }
 }

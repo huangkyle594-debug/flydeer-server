@@ -13,8 +13,4 @@ public class GraphIdRequest extends ApiRequest {
 
     @NotBlank(message = "图ID不能为空")
     private String graphId;
-
-    public GraphIdRequest(ApiRequest auth) {
-        super(auth);
-    }
 }

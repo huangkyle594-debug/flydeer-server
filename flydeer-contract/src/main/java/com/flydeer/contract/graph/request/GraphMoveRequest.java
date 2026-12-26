@@ -16,8 +16,4 @@ public class GraphMoveRequest extends ApiRequest {
 
     /** null 表示提升为根图；字段本身必填语义由接口约定（可显式传 null）。 */
     private String parentGraphId;
-
-    public GraphMoveRequest(ApiRequest auth) {
-        super(auth);
-    }
 }

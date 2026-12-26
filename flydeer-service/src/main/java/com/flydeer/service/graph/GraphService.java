@@ -194,7 +194,11 @@ public class GraphService {
                     String contentJson = validateAndSerializeContent(item.getContent());
                     enforceSize(contentJson, graphConfig.getMaxContentBytes());
 
-                    GraphSaveRequest single = new GraphSaveRequest(batch);
+                    GraphSaveRequest single = new GraphSaveRequest();
+                    single.setUserId(batch.getUserId());
+                    single.setVerified(batch.isVerified());
+                    single.setDisplayName(batch.getDisplayName());
+                    single.setAllUserIds(batch.getAllUserIds());
                     single.setGraphId(item.getGraphId());
                     single.setAtlasId(batch.getAtlasId());
                     single.setName(item.getName());

@@ -23,8 +23,4 @@ public class PageRequest<T> extends ApiRequest {
 
     @Max(value = 100, message = "分页查询最大值为100")
     private Integer pageSize = 10;
-
-    public PageRequest(ApiRequest auth) {
-        super(auth);
-    }
 }
