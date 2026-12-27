@@ -3,6 +3,8 @@ package com.flydeer.controller.web;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.flydeer.common.constants.ErrorMessages;
+import com.flydeer.common.constants.JsonFields;
 import com.flydeer.common.exception.auth.AccessTokenParseException;
 import com.flydeer.common.exception.auth.NeedAdminException;
 import com.flydeer.common.exception.auth.NeedLoginException;
@@ -80,7 +82,7 @@ public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
 
         AuthCheck authCheck = parameter.getParameterAnnotation(AuthCheck.class);
         if (authCheck == null) {
-            throw new IllegalStateException("@AuthCheck required");
+            throw new IllegalStateException(ErrorMessages.AUTH_CHECK_REQUIRED);
         }
 
         ApiRequest apiRequest = resolveInput(parameter, webRequest, binderFactory);
@@ -100,7 +102,7 @@ public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
         if (!parameter.hasParameterAnnotation(Valid.class) && !parameter.hasParameterAnnotation(Validated.class)) {
             return;
         }
-        String objectName = parameter.getParameterName() == null ? "request" : parameter.getParameterName();
+        String objectName = parameter.getParameterName() == null ? JsonFields.REQUEST : parameter.getParameterName();
         BeanPropertyBindingResult errors = new BeanPropertyBindingResult(apiRequest, objectName);
         if (validator instanceof SmartValidator smartValidator) {
             smartValidator.validate(apiRequest, errors, validationHints(parameter));
@@ -138,7 +140,7 @@ public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
         ApiRequest apiRequest = createEmpty(parameter.getParameterType());
         HttpServletRequest httpRequest = webRequest.getNativeRequest(HttpServletRequest.class);
         if (httpRequest != null && binderFactory != null) {
-            DataBinder binder = binderFactory.createBinder(webRequest, apiRequest, "request");
+            DataBinder binder = binderFactory.createBinder(webRequest, apiRequest, JsonFields.REQUEST);
             if (binder instanceof ServletRequestDataBinder servletBinder) {
                 servletBinder.bind(httpRequest);
             }
@@ -161,7 +163,7 @@ public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
             bodyBytes = StreamUtils.copyToByteArray(httpRequest.getInputStream());
         } catch (IOException ex) {
             throw new HttpMessageNotReadableException(
-                    "Failed to read request body", ex, new ServletServerHttpRequest(httpRequest));
+                    ErrorMessages.FAILED_TO_READ_BODY, ex, new ServletServerHttpRequest(httpRequest));
         }
 
         if (bodyBytes.length == 0) {
@@ -183,25 +185,23 @@ public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
             }
             return parsed;
         } catch (JsonProcessingException ex) {
-            throw new HttpMessageNotReadableException("JSON parse error: " + ex.getOriginalMessage(), ex, inputMessage);
+            throw new HttpMessageNotReadableException(
+                    ErrorMessages.JSON_PARSE_ERROR_PREFIX + ex.getOriginalMessage(), ex, inputMessage);
         } catch (IOException ex) {
-            throw new HttpMessageNotReadableException("Failed to read request body", ex, inputMessage);
+            throw new HttpMessageNotReadableException(ErrorMessages.FAILED_TO_READ_BODY, ex, inputMessage);
         }
     }
 
     private static HttpMessageNotReadableException missingBody(MethodParameter parameter) {
         return new HttpMessageNotReadableException(
-                "Required request body is missing: "
-                        + parameter.getParameterType().getSimpleName(),
+                ErrorMessages.MISSING_BODY_PREFIX + parameter.getParameterType().getSimpleName(),
                 (HttpInputMessage) null);
     }
 
     private static HttpMessageNotReadableException missingBody(
             MethodParameter parameter, HttpInputMessage inputMessage) {
         return new HttpMessageNotReadableException(
-                "Required request body is missing: "
-                        + parameter.getParameterType().getSimpleName(),
-                inputMessage);
+                ErrorMessages.MISSING_BODY_PREFIX + parameter.getParameterType().getSimpleName(), inputMessage);
     }
 
     private ApiRequest createEmpty(Class<?> type) {
@@ -210,7 +210,7 @@ public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
             constructor.setAccessible(true);
             return (ApiRequest) constructor.newInstance();
         } catch (ReflectiveOperationException ex) {
-            throw new IllegalStateException("Cannot instantiate " + type.getName(), ex);
+            throw new IllegalStateException(ErrorMessages.CANNOT_INSTANTIATE_PREFIX + type.getName(), ex);
         }
     }
 
@@ -245,27 +245,27 @@ public class AuthArgumentResolver implements HandlerMethodArgumentResolver {
         if (!claims.active()) {
             throw new UserInvalidException();
         }
-        if (required == AuthRequiredLevel.VERIFIED && !claims.verified()) {
+        if (required == AuthRequiredLevel.VERIFIED && !claims.isVerified()) {
             throw new NeedVerifyException();
         }
-        if (required == AuthRequiredLevel.ADMIN && !authContextApi.isAdmin(claims.userId())) {
+        if (required == AuthRequiredLevel.ADMIN && !authContextApi.isAdmin(claims.getUserId())) {
             throw new NeedAdminException();
         }
     }
 
     private void fillRequest(ApiRequest apiRequest, AccessTokenContext claims, AuthResolveLevel resolveLevel) {
-        apiRequest.setUserId(claims.userId());
-        apiRequest.setVerified(claims.verified());
-        apiRequest.setDisplayName(claims.name());
+        apiRequest.setUserId(claims.getUserId());
+        apiRequest.setVerified(claims.isVerified());
+        apiRequest.setDisplayName(claims.getName());
 
         if (resolveLevel == AuthResolveLevel.SELF) {
-            apiRequest.setAllUserIds(List.of(claims.userId()));
+            apiRequest.setAllUserIds(List.of(claims.getUserId()));
             return;
         }
         if (resolveLevel == AuthResolveLevel.DELEGATE) {
-            List<Long> delegatedIds = authContextApi.listAcceptedDelegatedIds(claims.userId());
+            List<Long> delegatedIds = authContextApi.listAcceptedDelegatedIds(claims.getUserId());
             List<Long> allUserIds = new ArrayList<>(delegatedIds.size() + 1);
-            allUserIds.add(claims.userId());
+            allUserIds.add(claims.getUserId());
             allUserIds.addAll(delegatedIds);
             apiRequest.setAllUserIds(allUserIds);
         }

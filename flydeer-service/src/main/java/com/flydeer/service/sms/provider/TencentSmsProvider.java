@@ -1,5 +1,8 @@
 package com.flydeer.service.sms.provider;
 
+import com.flydeer.common.constants.PhoneConstants;
+import com.flydeer.common.constants.RedisKeys;
+import com.flydeer.common.constants.SmsConstants;
 import com.flydeer.common.exception.auth.SmsSendException;
 import com.flydeer.common.exception.auth.SmsVerifyException;
 import com.flydeer.service.sms.config.TencentSmsConfig;
@@ -18,13 +21,11 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
 @Slf4j
-@Component("tencent")
+@Component(SmsConstants.PROVIDER_TENCENT)
 @AllArgsConstructor
 public class TencentSmsProvider implements SmsProvider {
 
     private static final SecureRandom RANDOM = new SecureRandom();
-    private static final String OK = "Ok";
-    private static final String CODE_KEY_PREFIX = "sms:tencent:code:";
 
     private final SmsClient tencentSmsClient;
     private final TencentSmsConfig tencentSmsConfig;
@@ -44,7 +45,7 @@ public class TencentSmsProvider implements SmsProvider {
             SendSmsResponse response = tencentSmsClient.SendSms(request);
             Optional.ofNullable(response)
                     .map(this::firstStatus)
-                    .filter(e -> OK.equals(e.getCode()))
+                    .filter(e -> SmsConstants.TENCENT_OK.equals(e.getCode()))
                     .orElseThrow(SmsSendException::new);
         } catch (TencentCloudSDKException e) {
             log.warn("Tencent SendSms failed: {}", e.getErrorCode());
@@ -66,16 +67,16 @@ public class TencentSmsProvider implements SmsProvider {
 
     private String newCode() {
         int length = tencentSmsConfig.getCodeLength();
-        String format = "%0" + length + "d";
-        int bound = (int) Math.pow(10, length);
+        String format = SmsConstants.CODE_FORMAT_PREFIX + length + SmsConstants.CODE_FORMAT_SUFFIX;
+        int bound = (int) Math.pow(SmsConstants.DECIMAL_BASE, length);
         return String.format(format, RANDOM.nextInt(bound));
     }
 
     private String toE164(String phone) {
-        if (phone.startsWith("+")) {
+        if (phone.startsWith(PhoneConstants.E164_PLUS)) {
             return phone;
         }
-        return "+" + tencentSmsConfig.getCountryCode() + phone;
+        return PhoneConstants.E164_PLUS + tencentSmsConfig.getCountryCode() + phone;
     }
 
     private SendStatus firstStatus(SendSmsResponse response) {
@@ -87,6 +88,6 @@ public class TencentSmsProvider implements SmsProvider {
     }
 
     private static String codeKey(String phone) {
-        return CODE_KEY_PREFIX + phone;
+        return RedisKeys.SMS_TENCENT_CODE_PREFIX + phone;
     }
 }

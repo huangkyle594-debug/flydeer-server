@@ -1,5 +1,6 @@
 package com.flydeer.service.sms.config;
 
+import com.flydeer.common.constants.ConfigPrefixes;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -9,7 +10,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  */
 @Getter
 @Setter
-@ConfigurationProperties(prefix = "app.sms")
+@ConfigurationProperties(prefix = ConfigPrefixes.SMS)
 public class SmsConfig {
 
     private String provider;

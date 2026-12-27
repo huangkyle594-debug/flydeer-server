@@ -1,5 +1,8 @@
 package com.flydeer.service.sms.config;
 
+import com.flydeer.common.constants.ConfigPrefixes;
+import com.flydeer.common.constants.PhoneConstants;
+import com.flydeer.common.constants.SmsConstants;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -13,7 +16,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  */
 @Getter
 @Setter
-@ConfigurationProperties(prefix = "app.sms.huawei")
+@ConfigurationProperties(prefix = ConfigPrefixes.SMS_HUAWEI)
 public class HuaweiSmsConfig {
 
     /**
@@ -44,27 +47,27 @@ public class HuaweiSmsConfig {
     /**
      * 接入地域。国内可选 cn-north-4、cn-south-1。
      */
-    private String region = "cn-north-4";
+    private String region = SmsConstants.HUAWEI_DEFAULT_REGION;
 
     /**
      * APP 接入地址。
      */
-    private String endpoint = "https://smsapi.cn-north-4.myhuaweicloud.com";
+    private String endpoint = SmsConstants.HUAWEI_DEFAULT_ENDPOINT;
 
-    private String countryCode = "86";
+    private String countryCode = PhoneConstants.COUNTRY_CODE_CN;
 
     /**
      * 验证码位数。须不超过模板变量允许的长度，验证码模板常见为 6。
      */
-    private int codeLength = 6;
+    private int codeLength = SmsConstants.DEFAULT_CODE_LENGTH;
 
     /**
      * 验证码有效期（秒），同时作为 Redis TTL。
      */
-    private long validTimeSeconds = 300;
+    private long validTimeSeconds = SmsConstants.DEFAULT_VALID_TIME_SECONDS;
 
     /**
      * 模板第二个变量，有效期分钟数。
      */
-    private long templateExpireMinutes = 5;
+    private long templateExpireMinutes = SmsConstants.DEFAULT_TEMPLATE_EXPIRE_MINUTES;
 }

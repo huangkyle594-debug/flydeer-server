@@ -8,6 +8,8 @@ import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.flydeer.common.constants.BeanNames;
+import com.flydeer.common.constants.TimeConstants;
 import com.flydeer.service.sms.config.AliyunSmsConfig;
 import com.flydeer.service.sms.config.HuaweiSmsConfig;
 import com.flydeer.service.sms.config.TencentSmsConfig;
@@ -42,15 +44,15 @@ import org.springframework.web.client.RestClient;
 @ConfigurationPropertiesScan(basePackageClasses = {ServiceConfiguration.class})
 public class ServiceConfiguration {
 
-    @Bean("oauthRestClient")
+    @Bean(BeanNames.OAUTH_REST_CLIENT)
     public RestClient restClient() {
         // GitHub 等站点在 JDK HttpClient + HTTP/2 下偶发 EOF；强制 HTTP/1.1 更稳
         HttpClient httpClient = HttpClient.newBuilder()
                 .version(HttpClient.Version.HTTP_1_1)
-                .connectTimeout(Duration.ofSeconds(10))
+                .connectTimeout(Duration.ofSeconds(TimeConstants.OAUTH_CONNECT_TIMEOUT_SECONDS))
                 .build();
         JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
-        requestFactory.setReadTimeout(Duration.ofSeconds(30));
+        requestFactory.setReadTimeout(Duration.ofSeconds(TimeConstants.OAUTH_READ_TIMEOUT_SECONDS));
         return RestClient.builder().requestFactory(requestFactory).build();
     }
 
@@ -126,7 +128,7 @@ public class ServiceConfiguration {
             }
         });
         mapper.registerModule(module);
-        mapper.setTimeZone(TimeZone.getTimeZone("Asia/Shanghai"));
+        mapper.setTimeZone(TimeZone.getTimeZone(TimeConstants.ZONE_ASIA_SHANGHAI));
         mapper.setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL);
         mapper.enable(SerializationFeature.WRITE_ENUMS_USING_TO_STRING);
         mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);

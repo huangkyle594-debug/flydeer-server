@@ -1,5 +1,6 @@
 package com.flydeer.controller;
 
+import com.flydeer.common.constants.ApiPaths;
 import com.flydeer.contract.common.CommonApi;
 import com.flydeer.contract.common.response.ApiResult;
 import lombok.AllArgsConstructor;
@@ -9,12 +10,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @AllArgsConstructor
-@RequestMapping("/api/v1/common")
+@RequestMapping(ApiPaths.COMMON)
 public class CommonController {
 
     private final CommonApi commonApi;
 
-    @GetMapping("/notice")
+    @GetMapping(ApiPaths.COMMON_NOTICE)
     public ApiResult<String> notice() {
         return ApiResult.ok(commonApi.getNotice());
     }

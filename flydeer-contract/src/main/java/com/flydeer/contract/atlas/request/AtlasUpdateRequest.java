@@ -1,5 +1,7 @@
 package com.flydeer.contract.atlas.request;
 
+import com.flydeer.common.constants.AtlasConstants;
+import com.flydeer.common.constants.ValidationMessages;
 import com.flydeer.contract.common.request.ApiRequest;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -13,14 +15,15 @@ import lombok.Setter;
 @NoArgsConstructor
 public class AtlasUpdateRequest extends ApiRequest {
 
-    @NotNull(message = "图集ID不能为空")
+    @NotNull(message = ValidationMessages.ATLAS_ID_REQUIRED)
     private Long atlasId;
 
-    @Size(max = 64, message = "图集名称最多64个字符")
+    @Size(max = AtlasConstants.MAX_NAME_LENGTH, message = ValidationMessages.ATLAS_NAME_TOO_LONG)
     private String name;
 
-    @Size(max = 500, message = "图集简介最多500个字符")
+    @Size(max = AtlasConstants.MAX_DESCRIPTION_LENGTH, message = ValidationMessages.ATLAS_DESCRIPTION_TOO_LONG)
     private String description;
 
-    private List<@Size(max = 20, message = "标签最多20个字符") String> tags;
+    private List<@Size(max = AtlasConstants.MAX_TAG_LENGTH, message = ValidationMessages.ATLAS_TAG_TOO_LONG) String>
+            tags;
 }

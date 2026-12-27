@@ -1,5 +1,16 @@
 package com.flydeer.contract.graph.vo;
 
 import java.util.List;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-public record GraphDeleteVO(List<String> deletedGraphIds) {}
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class GraphDeleteVO {
+
+    private List<String> deletedGraphIds;
+}

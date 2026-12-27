@@ -2,6 +2,7 @@ package com.flydeer.service.sms.provider;
 
 import com.aliyun.sdk.service.dypnsapi20170525.AsyncClient;
 import com.aliyun.sdk.service.dypnsapi20170525.models.*;
+import com.flydeer.common.constants.SmsConstants;
 import com.flydeer.common.exception.auth.SmsSendException;
 import com.flydeer.common.exception.auth.SmsVerifyException;
 import com.flydeer.service.sms.config.AliyunSmsConfig;
@@ -10,20 +11,17 @@ import java.util.concurrent.ExecutionException;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
 
-@Component("aliyun")
+@Component(SmsConstants.PROVIDER_ALIYUN)
 @AllArgsConstructor
 public class AliyunSmsProvider implements SmsProvider {
 
     private final AsyncClient asyncClient;
     private final AliyunSmsConfig aliyunSmsConfig;
 
-    private static final String OK = "OK";
-    private static final String VERIFY_PASS = "PASS";
-
     @Override
     public void sendVerifyCode(String phone) throws SmsSendException, ExecutionException, InterruptedException {
         String templateParam =
-                String.format("{\"code\":\"##code##\",\"min\":\"%d\"}", aliyunSmsConfig.getTemplateExpireMinutes());
+                String.format(SmsConstants.ALIYUN_TEMPLATE_PARAM, aliyunSmsConfig.getTemplateExpireMinutes());
         SendSmsVerifyCodeRequest request = SendSmsVerifyCodeRequest.builder()
                 .phoneNumber(phone)
                 .signName(aliyunSmsConfig.getSignName())
@@ -31,7 +29,7 @@ public class AliyunSmsProvider implements SmsProvider {
                 .templateParam(templateParam)
                 .countryCode(aliyunSmsConfig.getCountryCode())
                 .codeLength(aliyunSmsConfig.getCodeLength())
-                .codeType(1L)
+                .codeType(SmsConstants.ALIYUN_CODE_TYPE)
                 .validTime(aliyunSmsConfig.getValidTimeSeconds())
                 .interval(aliyunSmsConfig.getSendIntervalSeconds())
                 .build();
@@ -39,7 +37,7 @@ public class AliyunSmsProvider implements SmsProvider {
                 asyncClient.sendSmsVerifyCode(request).get();
         Optional.ofNullable(response)
                 .map(SendSmsVerifyCodeResponse::getBody)
-                .filter(e -> OK.equals(e.getCode()))
+                .filter(e -> SmsConstants.ALIYUN_OK.equals(e.getCode()))
                 .orElseThrow(SmsSendException::new);
     }
 
@@ -57,10 +55,10 @@ public class AliyunSmsProvider implements SmsProvider {
 
         // 接口 Success/Code=OK 只表示调用成功；是否通过以 VerifyResult=PASS 为准
         Optional.ofNullable(body)
-                .filter(e -> OK.equals(e.getCode()))
+                .filter(e -> SmsConstants.ALIYUN_OK.equals(e.getCode()))
                 .map(CheckSmsVerifyCodeResponseBody::getModel)
                 .map(CheckSmsVerifyCodeResponseBody.Model::getVerifyResult)
-                .filter(VERIFY_PASS::equals)
+                .filter(SmsConstants.ALIYUN_VERIFY_PASS::equals)
                 .orElseThrow(SmsVerifyException::new);
     }
 }

@@ -1,5 +1,6 @@
 package com.flydeer.common.exception.request;
 
+import com.flydeer.common.constants.ErrorMessages;
 import com.flydeer.common.exception.ErrorCodes;
 
 public class GraphIdInvalidException extends BadRequestException {
@@ -9,6 +10,6 @@ public class GraphIdInvalidException extends BadRequestException {
     }
 
     public GraphIdInvalidException() {
-        this("图 ID 格式非法");
+        this(ErrorMessages.GRAPH_ID_INVALID);
     }
 }

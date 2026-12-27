@@ -1,5 +1,7 @@
 package com.flydeer.contract.atlas.request;
 
+import com.flydeer.common.constants.PageConstants;
+import com.flydeer.common.constants.ValidationMessages;
 import com.flydeer.contract.atlas.enums.AtlasPermissionScopeEnum;
 import com.flydeer.contract.common.request.ApiRequest;
 import jakarta.validation.constraints.Max;
@@ -21,13 +23,13 @@ public class AtlasListRequest extends ApiRequest {
 
     private String status;
 
-    private String orderBy = "id";
+    private String orderBy = PageConstants.DEFAULT_ORDER_BY;
 
     private Boolean isAsc = true;
 
-    @Max(value = 100, message = "最大查询100页")
-    private Integer page = 1;
+    @Max(value = PageConstants.MAX_PAGE, message = ValidationMessages.PAGE_TOO_LARGE)
+    private Integer page = PageConstants.DEFAULT_PAGE;
 
-    @Max(value = 100, message = "分页查询最大值为100")
-    private Integer pageSize = 10;
+    @Max(value = PageConstants.MAX_PAGE_SIZE, message = ValidationMessages.PAGE_SIZE_TOO_LARGE)
+    private Integer pageSize = PageConstants.DEFAULT_PAGE_SIZE;
 }

@@ -1,5 +1,6 @@
 package com.flydeer.contract.user.request;
 
+import com.flydeer.common.constants.ValidationMessages;
 import com.flydeer.contract.common.request.ApiRequest;
 import com.flydeer.contract.user.enums.DelegateRelationEnum;
 import com.flydeer.contract.user.enums.DelegateStatusEnum;
@@ -16,7 +17,7 @@ public class ListDelegationRequest extends ApiRequest {
 
     private List<DelegateStatusEnum> status;
 
-    @NotNull(message = "身份不能为空")
+    @NotNull(message = ValidationMessages.RELATION_REQUIRED)
     private DelegateRelationEnum relation;
 
     public List<String> statusNullIfEmpty() {

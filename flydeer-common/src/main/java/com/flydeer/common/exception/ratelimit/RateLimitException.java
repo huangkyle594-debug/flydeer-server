@@ -1,5 +1,6 @@
 package com.flydeer.common.exception.ratelimit;
 
+import com.flydeer.common.constants.HttpStatusCodes;
 import com.flydeer.common.exception.AppException;
 
 /**
@@ -8,6 +9,6 @@ import com.flydeer.common.exception.AppException;
 public class RateLimitException extends AppException {
 
     public RateLimitException(int code, String message) {
-        super(code, 429, message);
+        super(code, HttpStatusCodes.TOO_MANY_REQUESTS, message);
     }
 }

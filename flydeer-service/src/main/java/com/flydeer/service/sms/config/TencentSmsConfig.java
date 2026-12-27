@@ -1,5 +1,8 @@
 package com.flydeer.service.sms.config;
 
+import com.flydeer.common.constants.ConfigPrefixes;
+import com.flydeer.common.constants.PhoneConstants;
+import com.flydeer.common.constants.SmsConstants;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -13,7 +16,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  */
 @Getter
 @Setter
-@ConfigurationProperties(prefix = "app.sms.tencent")
+@ConfigurationProperties(prefix = ConfigPrefixes.SMS_TENCENT)
 public class TencentSmsConfig {
 
     private String secretId;
@@ -38,27 +41,27 @@ public class TencentSmsConfig {
     /**
      * 接入地域，例如 ap-guangzhou。
      */
-    private String region = "ap-guangzhou";
+    private String region = SmsConstants.TENCENT_DEFAULT_REGION;
 
     /**
      * 默认就近接入 sms.tencentcloudapi.com。
      */
-    private String endpoint = "sms.tencentcloudapi.com";
+    private String endpoint = SmsConstants.TENCENT_DEFAULT_ENDPOINT;
 
-    private String countryCode = "86";
+    private String countryCode = PhoneConstants.COUNTRY_CODE_CN;
 
     /**
      * 验证码位数，1～6。腾讯云验证码模板变量最长 6 位纯数字。
      */
-    private int codeLength = 6;
+    private int codeLength = SmsConstants.DEFAULT_CODE_LENGTH;
 
     /**
      * 验证码有效期（秒），同时作为 Redis TTL。
      */
-    private long validTimeSeconds = 300;
+    private long validTimeSeconds = SmsConstants.DEFAULT_VALID_TIME_SECONDS;
 
     /**
      * 模板第二个变量，有效期分钟数，须为纯数字。
      */
-    private long templateExpireMinutes = 5;
+    private long templateExpireMinutes = SmsConstants.DEFAULT_TEMPLATE_EXPIRE_MINUTES;
 }

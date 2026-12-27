@@ -90,11 +90,11 @@ public class UserDelegateService {
     public void onUserDisabled(UserDisabledEvent event) {
         try {
             List<String> status = List.of(DelegateStatusEnum.PENDING.name(), DelegateStatusEnum.ACCEPTED.name());
-            userDelegateRepository.updateByCondition(DelegateStatusEnum.REVOKE, event.userId(), null, status);
-            userDelegateRepository.updateByCondition(DelegateStatusEnum.REVOKE, null, event.userId(), status);
-            log.info("revoked delegate relations for disabled userId={}", event.userId());
+            userDelegateRepository.updateByCondition(DelegateStatusEnum.REVOKE, event.getUserId(), null, status);
+            userDelegateRepository.updateByCondition(DelegateStatusEnum.REVOKE, null, event.getUserId(), status);
+            log.info("revoked delegate relations for disabled userId={}", event.getUserId());
         } catch (Exception e) {
-            log.error("failed to revoke delegates for disabled userId={}", event.userId(), e);
+            log.error("failed to revoke delegates for disabled userId={}", event.getUserId(), e);
         }
     }
 
@@ -102,10 +102,10 @@ public class UserDelegateService {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onUserDeleted(UserDeletedEvent event) {
         try {
-            userDelegateRepository.deleteAllInvolving(event.userId());
-            log.info("deleted delegate relations for deleted userId={}", event.userId());
+            userDelegateRepository.deleteAllInvolving(event.getUserId());
+            log.info("deleted delegate relations for deleted userId={}", event.getUserId());
         } catch (Exception e) {
-            log.error("failed to delete delegates for deleted userId={}", event.userId(), e);
+            log.error("failed to delete delegates for deleted userId={}", event.getUserId(), e);
         }
     }
 }

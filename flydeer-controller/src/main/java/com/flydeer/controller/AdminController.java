@@ -1,5 +1,6 @@
 package com.flydeer.controller;
 
+import com.flydeer.common.constants.ApiPaths;
 import com.flydeer.common.exception.business.AtlasForbiddenException;
 import com.flydeer.common.exception.business.AtlasNotFoundException;
 import com.flydeer.common.exception.business.AtlasNotVisibleException;
@@ -25,32 +26,32 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @AllArgsConstructor
-@RequestMapping("/api/v1/admin")
+@RequestMapping(ApiPaths.ADMIN)
 public class AdminController {
 
     private final AdminApi adminApi;
 
-    @PostMapping("/users/{userId}/disable")
+    @PostMapping(ApiPaths.ADMIN_DISABLE_USER)
     public ApiResult<Void> disableUser(
             @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.ADMIN) DisableUserRequest request,
-            @PathVariable("userId") Long userId)
+            @PathVariable(ApiPaths.VAR_USER_ID) Long userId)
             throws UserNotFoundException {
         request.setUserIdToDisable(userId);
         adminApi.disableUser(request);
         return ApiResult.ok();
     }
 
-    @GetMapping("/atlases")
+    @GetMapping(ApiPaths.ADMIN_ATLASES)
     public ApiResult<PageVO<AtlasVO>> pagePendingAtlases(
             @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.ADMIN) @Valid
                     AtlasListRequest request) {
         return ApiResult.ok(adminApi.pagePendingAtlases(request));
     }
 
-    @PostMapping("/atlases/{atlasId}/approval")
+    @PostMapping(ApiPaths.ADMIN_ATLAS_APPROVAL)
     public ApiResult<Void> approveAtlas(
             @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.ADMIN) AtlasIdRequest request,
-            @PathVariable("atlasId") Long atlasId)
+            @PathVariable(ApiPaths.VAR_ATLAS_ID) Long atlasId)
             throws AtlasNotFoundException, AtlasApproveException, AtlasNotVisibleException, AtlasForbiddenException {
         request.setAtlasId(atlasId);
         adminApi.approveAtlas(request);

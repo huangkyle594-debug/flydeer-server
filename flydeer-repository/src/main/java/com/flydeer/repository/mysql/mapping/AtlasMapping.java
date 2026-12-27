@@ -3,6 +3,7 @@ package com.flydeer.repository.mysql.mapping;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.flydeer.common.constants.HttpConstants;
 import com.flydeer.repository.mysql.dto.AtlasDTO;
 import com.flydeer.repository.mysql.entity.AtlasEntity;
 import java.util.Collections;
@@ -51,7 +52,7 @@ public interface AtlasMapping {
         try {
             return OBJECT_MAPPER.writeValueAsString(tags);
         } catch (JsonProcessingException e) {
-            return "[]";
+            return HttpConstants.EMPTY_JSON_ARRAY;
         }
     }
 

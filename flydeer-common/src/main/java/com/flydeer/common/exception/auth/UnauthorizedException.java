@@ -1,5 +1,6 @@
 package com.flydeer.common.exception.auth;
 
+import com.flydeer.common.constants.HttpStatusCodes;
 import com.flydeer.common.exception.AppException;
 
 /**
@@ -8,6 +9,6 @@ import com.flydeer.common.exception.AppException;
 public class UnauthorizedException extends AppException {
 
     public UnauthorizedException(int code, String message) {
-        super(code, 401, message);
+        super(code, HttpStatusCodes.UNAUTHORIZED, message);
     }
 }

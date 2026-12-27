@@ -1,5 +1,7 @@
 package com.flydeer.contract.user.request;
 
+import com.flydeer.common.constants.PhoneConstants;
+import com.flydeer.common.constants.ValidationMessages;
 import com.flydeer.contract.common.request.ApiRequest;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -12,7 +14,7 @@ import lombok.Setter;
 @NoArgsConstructor
 public class SendSmsCodeRequest extends ApiRequest {
 
-    @NotBlank(message = "手机号不能为空")
-    @Pattern(regexp = "^1\\d{10}$", message = "手机号格式有误")
+    @NotBlank(message = ValidationMessages.PHONE_REQUIRED)
+    @Pattern(regexp = PhoneConstants.CN_MOBILE_REGEX, message = ValidationMessages.PHONE_INVALID)
     private String phone;
 }

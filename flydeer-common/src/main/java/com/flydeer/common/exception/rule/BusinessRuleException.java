@@ -1,5 +1,6 @@
 package com.flydeer.common.exception.rule;
 
+import com.flydeer.common.constants.HttpStatusCodes;
 import com.flydeer.common.exception.AppException;
 
 /**
@@ -8,6 +9,6 @@ import com.flydeer.common.exception.AppException;
 public class BusinessRuleException extends AppException {
 
     public BusinessRuleException(int code, String message) {
-        super(code, 422, message);
+        super(code, HttpStatusCodes.UNPROCESSABLE_ENTITY, message);
     }
 }

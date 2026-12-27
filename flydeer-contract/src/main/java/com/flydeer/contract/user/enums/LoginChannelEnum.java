@@ -1,5 +1,6 @@
 package com.flydeer.contract.user.enums;
 
+import com.flydeer.common.constants.OauthConstants;
 import com.flydeer.common.exception.request.OauthProviderInvalidException;
 import java.util.Locale;
 
@@ -24,8 +25,8 @@ public enum LoginChannelEnum {
             throw new OauthProviderInvalidException();
         }
         return switch (provider.toLowerCase(Locale.ROOT)) {
-            case "gitee" -> GITEE;
-            case "github" -> GITHUB;
+            case OauthConstants.PROVIDER_GITEE -> GITEE;
+            case OauthConstants.PROVIDER_GITHUB -> GITHUB;
             default -> throw new OauthProviderInvalidException();
         };
     }

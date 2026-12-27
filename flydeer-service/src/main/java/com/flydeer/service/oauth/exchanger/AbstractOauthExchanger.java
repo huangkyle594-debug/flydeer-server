@@ -3,6 +3,12 @@ package com.flydeer.service.oauth.exchanger;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.flydeer.common.constants.ApiPaths;
+import com.flydeer.common.constants.CryptoConstants;
+import com.flydeer.common.constants.ErrorMessages;
+import com.flydeer.common.constants.HttpConstants;
+import com.flydeer.common.constants.OauthConstants;
+import com.flydeer.common.constants.UserConstants;
 import com.flydeer.service.oauth.config.OauthConfig;
 import com.flydeer.service.oauth.config.OauthProviderConfig;
 import com.flydeer.service.oauth.model.OauthUserRecord;
@@ -22,9 +28,6 @@ import org.springframework.web.util.UriComponentsBuilder;
 @AllArgsConstructor
 public abstract class AbstractOauthExchanger implements OauthExchanger {
 
-    private static final String HMAC_ALGORITHM = "HmacSHA256";
-    private static final String CALLBACK_PATH_PREFIX = "/api/v1/auth/oauth/";
-
     private OauthConfig oauthConfig;
     protected RestClient restClient;
     protected ObjectMapper mapper;
@@ -32,33 +35,36 @@ public abstract class AbstractOauthExchanger implements OauthExchanger {
     @Override
     public String buildAuthorizeUrl() throws NoSuchAlgorithmException, InvalidKeyException {
         OauthProviderConfig config = getOauthProviderConfig();
-        String state = signState(channel().name() + ":" + System.currentTimeMillis(), oauthConfig.getSecret());
+        String state = signState(
+                channel().name() + OauthConstants.STATE_PAYLOAD_SEPARATOR + System.currentTimeMillis(),
+                oauthConfig.getSecret());
         UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(config.getAuthorizeUrl())
-                .queryParam("client_id", config.getClientId())
-                .queryParam("redirect_uri", redirectUri())
-                .queryParam("response_type", "code")
-                .queryParam("state", state);
+                .queryParam(OauthConstants.PARAM_CLIENT_ID, config.getClientId())
+                .queryParam(OauthConstants.PARAM_REDIRECT_URI, redirectUri())
+                .queryParam(OauthConstants.PARAM_RESPONSE_TYPE, OauthConstants.RESPONSE_TYPE_CODE)
+                .queryParam(OauthConstants.PARAM_STATE, state);
         if (StringUtils.hasText(config.getScope())) {
-            builder.queryParam("scope", config.getScope());
+            builder.queryParam(OauthConstants.PARAM_SCOPE, config.getScope());
         }
         return builder.encode().build().toUriString();
     }
 
     @Override
     public void validateState(String state) throws NoSuchAlgorithmException, InvalidKeyException {
-        Assert.hasText(state, "oauth state missing");
-        String[] parts = state.split("\\.", 2);
-        Assert.isTrue(parts.length == 2, "invalid oauth state");
+        Assert.hasText(state, ErrorMessages.OAUTH_STATE_MISSING);
+        String[] parts = state.split(OauthConstants.STATE_SIGNATURE_SPLIT_REGEX, OauthConstants.STATE_PART_COUNT);
+        Assert.isTrue(parts.length == OauthConstants.STATE_PART_COUNT, ErrorMessages.OAUTH_STATE_INVALID);
         String payload = parts[0];
         String signature = parts[1];
         byte[] expected = hmac(payload, oauthConfig.getSecret()).getBytes(StandardCharsets.UTF_8);
         byte[] actual = signature.getBytes(StandardCharsets.UTF_8);
-        Assert.isTrue(MessageDigest.isEqual(expected, actual), "invalid oauth state signature");
-        String[] payloadParts = payload.split(":", 2);
-        Assert.isTrue(payloadParts.length == 2, "invalid oauth state payload");
-        Assert.isTrue(channel().name().equals(payloadParts[0]), "oauth state channel mismatch");
+        Assert.isTrue(MessageDigest.isEqual(expected, actual), ErrorMessages.OAUTH_STATE_SIGNATURE_INVALID);
+        String[] payloadParts = payload.split(OauthConstants.STATE_PAYLOAD_SEPARATOR, OauthConstants.STATE_PART_COUNT);
+        Assert.isTrue(
+                payloadParts.length == OauthConstants.STATE_PART_COUNT, ErrorMessages.OAUTH_STATE_PAYLOAD_INVALID);
+        Assert.isTrue(channel().name().equals(payloadParts[0]), ErrorMessages.OAUTH_STATE_CHANNEL_MISMATCH);
         long ts = Long.parseLong(payloadParts[1]);
-        Assert.isTrue(System.currentTimeMillis() - ts <= oauthConfig.getTimeout(), "oauth state expired");
+        Assert.isTrue(System.currentTimeMillis() - ts <= oauthConfig.getTimeout(), ErrorMessages.OAUTH_STATE_EXPIRED);
     }
 
     @Override
@@ -70,8 +76,8 @@ public abstract class AbstractOauthExchanger implements OauthExchanger {
     public String fetchAccessToken(String code) throws JsonProcessingException {
         String body = tokenBody(code);
         JsonNode node = mapper.readTree(body);
-        String token = text(node, "access_token");
-        Assert.isTrue(StringUtils.hasText(token), "oauth token missing");
+        String token = text(node, OauthConstants.JSON_ACCESS_TOKEN);
+        Assert.isTrue(StringUtils.hasText(token), ErrorMessages.OAUTH_TOKEN_MISSING);
         return token;
     }
 
@@ -82,11 +88,15 @@ public abstract class AbstractOauthExchanger implements OauthExchanger {
     public OauthUserRecord fetchUser(String accessToken) throws JsonProcessingException {
         String body = userBody(accessToken);
         JsonNode node = mapper.readTree(body);
-        String uid = firstNonBlank(text(node, "id"), text(node, "login"));
-        String username = firstNonBlank(text(node, "name"), text(node, "login"), "user");
-        String avatarUrl = firstNonBlank(text(node, "avatar_url"), text(node, "avatar"));
-        String bio = text(node, "bio");
-        Assert.isTrue(StringUtils.hasText(uid), "oauth user id missing");
+        String uid = firstNonBlank(text(node, OauthConstants.JSON_ID), text(node, OauthConstants.JSON_LOGIN));
+        String username = firstNonBlank(
+                text(node, OauthConstants.JSON_NAME),
+                text(node, OauthConstants.JSON_LOGIN),
+                UserConstants.DEFAULT_OAUTH_DISPLAY_NAME);
+        String avatarUrl =
+                firstNonBlank(text(node, OauthConstants.JSON_AVATAR_URL), text(node, OauthConstants.JSON_AVATAR));
+        String bio = text(node, OauthConstants.JSON_BIO);
+        Assert.isTrue(StringUtils.hasText(uid), ErrorMessages.OAUTH_USER_ID_MISSING);
         return new OauthUserRecord(uid, username, avatarUrl, bio);
     }
 
@@ -94,11 +104,11 @@ public abstract class AbstractOauthExchanger implements OauthExchanger {
 
     protected String redirectUri() {
         String base = oauthConfig.getCallbackBaseUrl();
-        Assert.hasText(base, "oauth callback base url missing");
-        if (base.endsWith("/")) {
+        Assert.hasText(base, ErrorMessages.OAUTH_CALLBACK_BASE_MISSING);
+        if (base.endsWith(HttpConstants.SLASH)) {
             base = base.substring(0, base.length() - 1);
         }
-        return base + CALLBACK_PATH_PREFIX + channel().pathValue() + "/callback";
+        return base + ApiPaths.OAUTH_CALLBACK_PATH_PREFIX + channel().pathValue() + ApiPaths.OAUTH_CALLBACK_SUFFIX;
     }
 
     private static String firstNonBlank(String... values) {
@@ -116,12 +126,13 @@ public abstract class AbstractOauthExchanger implements OauthExchanger {
     }
 
     protected String signState(String payload, String secret) throws NoSuchAlgorithmException, InvalidKeyException {
-        return payload + "." + hmac(payload, secret);
+        return payload + OauthConstants.STATE_SIGNATURE_SEPARATOR + hmac(payload, secret);
     }
 
     protected String hmac(String payload, String secret) throws NoSuchAlgorithmException, InvalidKeyException {
-        Mac mac = Mac.getInstance(HMAC_ALGORITHM);
-        SecretKeySpec secretKey = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), HMAC_ALGORITHM);
+        Mac mac = Mac.getInstance(CryptoConstants.HMAC_SHA256);
+        SecretKeySpec secretKey =
+                new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), CryptoConstants.HMAC_SHA256);
         mac.init(secretKey);
         byte[] raw = mac.doFinal(payload.getBytes(StandardCharsets.UTF_8));
         return HexFormat.of().formatHex(raw);

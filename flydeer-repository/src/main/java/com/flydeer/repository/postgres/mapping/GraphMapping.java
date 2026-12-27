@@ -3,6 +3,7 @@ package com.flydeer.repository.postgres.mapping;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.flydeer.common.constants.ErrorMessages;
 import com.flydeer.repository.postgres.dto.GraphDTO;
 import com.flydeer.repository.postgres.entity.GraphEntity;
 import java.util.List;
@@ -35,7 +36,7 @@ public interface GraphMapping {
         try {
             return OBJECT_MAPPER.readTree(json);
         } catch (JsonProcessingException e) {
-            throw new IllegalStateException("invalid graph content json", e);
+            throw new IllegalStateException(ErrorMessages.GRAPH_CONTENT_JSON_INVALID, e);
         }
     }
 
@@ -47,7 +48,7 @@ public interface GraphMapping {
         try {
             return OBJECT_MAPPER.writeValueAsString(node);
         } catch (JsonProcessingException e) {
-            throw new IllegalStateException("failed to serialize graph content", e);
+            throw new IllegalStateException(ErrorMessages.GRAPH_CONTENT_SERIALIZE_FAILED, e);
         }
     }
 }

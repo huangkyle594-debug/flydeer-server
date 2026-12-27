@@ -1,10 +1,11 @@
 package com.flydeer.service.sms.provider;
 
+import com.flydeer.common.constants.SmsConstants;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 @Slf4j
-@Component("mock")
+@Component(SmsConstants.PROVIDER_MOCK)
 public class MockedSmsProvider implements SmsProvider {
 
     @Override

@@ -202,10 +202,10 @@ public class AtlasService {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onUserDeleted(UserDeletedEvent event) {
         try {
-            int deleted = atlasRepository.deleteByAuthorId(event.userId());
-            log.info("deleted {} atlases for deleted userId={}", deleted, event.userId());
+            int deleted = atlasRepository.deleteByAuthorId(event.getUserId());
+            log.info("deleted {} atlases for deleted userId={}", deleted, event.getUserId());
         } catch (Exception e) {
-            log.error("failed to delete atlases for deleted userId={}", event.userId(), e);
+            log.error("failed to delete atlases for deleted userId={}", event.getUserId(), e);
         }
     }
 
@@ -213,10 +213,10 @@ public class AtlasService {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onUserNameUpdated(UserNameUpdatedEvent event) {
         try {
-            int updated = atlasRepository.updateAuthorNameByAuthorId(event.userId(), event.newName());
-            log.info("updated author_name on {} atlases for userId={}", updated, event.userId());
+            int updated = atlasRepository.updateAuthorNameByAuthorId(event.getUserId(), event.getNewName());
+            log.info("updated author_name on {} atlases for userId={}", updated, event.getUserId());
         } catch (Exception e) {
-            log.error("failed to update atlas author_name for userId={}", event.userId(), e);
+            log.error("failed to update atlas author_name for userId={}", event.getUserId(), e);
         }
     }
 

@@ -1,5 +1,6 @@
 package com.flydeer.api.atlas.mapping;
 
+import com.flydeer.common.constants.HttpConstants;
 import com.flydeer.contract.atlas.vo.AtlasVO;
 import com.flydeer.repository.mysql.dto.AtlasDTO;
 import java.time.LocalDateTime;
@@ -20,9 +21,9 @@ public final class AtlasVoMapper {
         return new AtlasVO(
                 dto.getId(),
                 dto.getName(),
-                dto.getDescription() == null ? "" : dto.getDescription(),
+                dto.getDescription() == null ? HttpConstants.EMPTY : dto.getDescription(),
                 dto.getAuthorId(),
-                dto.getAuthorName() == null ? "" : dto.getAuthorName(),
+                dto.getAuthorName() == null ? HttpConstants.EMPTY : dto.getAuthorName(),
                 dto.getStatus(),
                 dto.getTags() == null ? List.of() : dto.getTags(),
                 toEpochMilli(dto.getCreatedAt()),

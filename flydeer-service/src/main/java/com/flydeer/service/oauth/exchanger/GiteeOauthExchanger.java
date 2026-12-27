@@ -1,6 +1,8 @@
 package com.flydeer.service.oauth.exchanger;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.flydeer.common.constants.BeanNames;
+import com.flydeer.common.constants.OauthConstants;
 import com.flydeer.contract.user.enums.LoginChannelEnum;
 import com.flydeer.service.oauth.config.GiteeOauthConfig;
 import com.flydeer.service.oauth.config.OauthConfig;
@@ -21,7 +23,7 @@ public class GiteeOauthExchanger extends AbstractOauthExchanger {
 
     public GiteeOauthExchanger(
             OauthConfig oauthConfig,
-            @Qualifier("oauthRestClient") RestClient restClient,
+            @Qualifier(BeanNames.OAUTH_REST_CLIENT) RestClient restClient,
             ObjectMapper mapper,
             GiteeOauthConfig giteeOauthConfig) {
         super(oauthConfig, restClient, mapper);
@@ -36,11 +38,11 @@ public class GiteeOauthExchanger extends AbstractOauthExchanger {
     @Override
     protected String tokenBody(String code) {
         MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
-        form.add("grant_type", "authorization_code");
-        form.add("client_id", giteeOauthConfig.getClientId());
-        form.add("client_secret", giteeOauthConfig.getClientSecret());
-        form.add("code", code);
-        form.add("redirect_uri", redirectUri());
+        form.add(OauthConstants.PARAM_GRANT_TYPE, OauthConstants.GRANT_AUTHORIZATION_CODE);
+        form.add(OauthConstants.PARAM_CLIENT_ID, giteeOauthConfig.getClientId());
+        form.add(OauthConstants.PARAM_CLIENT_SECRET, giteeOauthConfig.getClientSecret());
+        form.add(OauthConstants.PARAM_CODE, code);
+        form.add(OauthConstants.PARAM_REDIRECT_URI, redirectUri());
         return restClient
                 .post()
                 .uri(URI.create(giteeOauthConfig.getTokenUrl()))
@@ -53,7 +55,7 @@ public class GiteeOauthExchanger extends AbstractOauthExchanger {
     @Override
     public String userBody(String accessToken) {
         URI uri = UriComponentsBuilder.fromUriString(giteeOauthConfig.getUserUrl())
-                .queryParam("access_token", accessToken)
+                .queryParam(OauthConstants.PARAM_ACCESS_TOKEN, accessToken)
                 .encode()
                 .build()
                 .toUri();

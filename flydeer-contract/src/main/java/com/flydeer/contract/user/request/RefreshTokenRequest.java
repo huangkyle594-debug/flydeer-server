@@ -1,5 +1,6 @@
 package com.flydeer.contract.user.request;
 
+import com.flydeer.common.constants.ValidationMessages;
 import com.flydeer.contract.common.request.ApiRequest;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
@@ -11,6 +12,6 @@ import lombok.Setter;
 @NoArgsConstructor
 public class RefreshTokenRequest extends ApiRequest {
 
-    @NotBlank(message = "鉴权信息不能为空")
+    @NotBlank(message = ValidationMessages.AUTH_REQUIRED)
     private String refreshToken;
 }

@@ -1,5 +1,7 @@
 package com.flydeer.repository.config;
 
+import com.flydeer.common.constants.BeanNames;
+import com.flydeer.common.constants.ConfigPrefixes;
 import javax.sql.DataSource;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.mybatis.spring.SqlSessionFactoryBean;
@@ -14,28 +16,31 @@ import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 
 @Configuration
-@MapperScan(basePackages = "com.flydeer.repository.postgres.mapper", sqlSessionFactoryRef = "postgresSqlSessionFactory")
+@MapperScan(
+        basePackages = BeanNames.POSTGRES_MAPPER_PACKAGE,
+        sqlSessionFactoryRef = BeanNames.POSTGRES_SQL_SESSION_FACTORY)
 public class PostgresDataSourceConfig {
 
     @Bean
-    @ConfigurationProperties("spring.datasource.postgres")
+    @ConfigurationProperties(ConfigPrefixes.POSTGRES_DATASOURCE)
     public DataSourceProperties postgresDataSourceProperties() {
         return new DataSourceProperties();
     }
 
     @Bean
-    public DataSource postgresDataSource(@Qualifier("postgresDataSourceProperties") DataSourceProperties properties) {
+    public DataSource postgresDataSource(
+            @Qualifier(BeanNames.POSTGRES_DATA_SOURCE_PROPERTIES) DataSourceProperties properties) {
         return properties.initializeDataSourceBuilder().build();
     }
 
     @Bean
-    public SqlSessionFactory postgresSqlSessionFactory(@Qualifier("postgresDataSource") DataSource dataSource)
+    public SqlSessionFactory postgresSqlSessionFactory(@Qualifier(BeanNames.POSTGRES_DATA_SOURCE) DataSource dataSource)
             throws Exception {
         SqlSessionFactoryBean factory = new SqlSessionFactoryBean();
         factory.setDataSource(dataSource);
         factory.setMapperLocations(
-                new PathMatchingResourcePatternResolver().getResources("classpath*:mapper/postgres/**/*.xml"));
-        factory.setTypeAliasesPackage("com.flydeer.repository.postgres.entity");
+                new PathMatchingResourcePatternResolver().getResources(BeanNames.POSTGRES_MAPPER_XML));
+        factory.setTypeAliasesPackage(BeanNames.POSTGRES_ENTITY_PACKAGE);
         org.apache.ibatis.session.Configuration configuration = new org.apache.ibatis.session.Configuration();
         configuration.setMapUnderscoreToCamelCase(true);
         factory.setConfiguration(configuration);
@@ -44,13 +49,13 @@ public class PostgresDataSourceConfig {
 
     @Bean
     public SqlSessionTemplate postgresSqlSessionTemplate(
-            @Qualifier("postgresSqlSessionFactory") SqlSessionFactory sqlSessionFactory) {
+            @Qualifier(BeanNames.POSTGRES_SQL_SESSION_FACTORY) SqlSessionFactory sqlSessionFactory) {
         return new SqlSessionTemplate(sqlSessionFactory);
     }
 
     @Bean
     public DataSourceTransactionManager postgresTransactionManager(
-            @Qualifier("postgresDataSource") DataSource dataSource) {
+            @Qualifier(BeanNames.POSTGRES_DATA_SOURCE) DataSource dataSource) {
         return new DataSourceTransactionManager(dataSource);
     }
 }

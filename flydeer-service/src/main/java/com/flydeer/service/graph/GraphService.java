@@ -3,6 +3,9 @@ package com.flydeer.service.graph;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.flydeer.common.constants.BeanNames;
+import com.flydeer.common.constants.ErrorMessages;
+import com.flydeer.common.constants.GraphConstants;
 import com.flydeer.common.exception.AppException;
 import com.flydeer.common.exception.ErrorCodes;
 import com.flydeer.common.exception.business.AtlasForbiddenException;
@@ -50,7 +53,7 @@ import org.springframework.util.StringUtils;
 @Service
 public class GraphService {
 
-    private static final Pattern GRAPH_ID_PATTERN = Pattern.compile("^gph_[0-9a-f]{12}$");
+    private static final Pattern GRAPH_ID_PATTERN = Pattern.compile(GraphConstants.ID_REGEX);
     private static final ObjectMapper OBJECT_MAPPER = GraphMapping.OBJECT_MAPPER;
 
     private final GraphRepository graphRepository;
@@ -62,7 +65,7 @@ public class GraphService {
             GraphRepository graphRepository,
             AtlasService atlasService,
             GraphConfig graphConfig,
-            @Qualifier("postgresTransactionManager") PlatformTransactionManager postgresTransactionManager) {
+            @Qualifier(BeanNames.POSTGRES_TRANSACTION_MANAGER) PlatformTransactionManager postgresTransactionManager) {
         this.graphRepository = graphRepository;
         this.atlasService = atlasService;
         this.graphConfig = graphConfig;
@@ -84,7 +87,7 @@ public class GraphService {
         return graph;
     }
 
-    @Transactional(transactionManager = "postgresTransactionManager")
+    @Transactional(transactionManager = BeanNames.POSTGRES_TRANSACTION_MANAGER)
     public GraphDTO save(GraphSaveRequest request)
             throws GraphIdInvalidException, GraphIdExistsException, GraphContentTooLargeException,
                     GraphParentInvalidException, GraphRevConflictException, AtlasNotFoundException,
@@ -95,8 +98,8 @@ public class GraphService {
         enforceSize(contentJson, graphConfig.getMaxContentBytes());
 
         GraphDTO existing = graphRepository.findByGraphIdIncludingDeleted(request.getGraphId());
-        if (existing != null && existing.getDeleted() != null && existing.getDeleted() != 0) {
-            throw new GraphIdExistsException("图 ID 已存在（含已删除）");
+        if (existing != null && existing.getDeleted() != null && existing.getDeleted() != GraphConstants.NOT_DELETED) {
+            throw new GraphIdExistsException(ErrorMessages.GRAPH_ID_EXISTS_INCLUDING_DELETED);
         }
         if (existing == null) {
             return createGraph(request, contentJson);
@@ -110,7 +113,9 @@ public class GraphService {
         atlasService.requireEditable(request.getAtlasId(), request.getAllUserIds());
         List<GraphBatchItemRequest> graphs = request.getGraphs();
         if (graphs.size() > graphConfig.getMaxBatchSize()) {
-            throw new BadRequestException("单次最多保存" + graphConfig.getMaxBatchSize() + "张图");
+            throw new BadRequestException(ErrorMessages.GRAPH_BATCH_SIZE_PREFIX
+                    + graphConfig.getMaxBatchSize()
+                    + ErrorMessages.GRAPH_BATCH_SIZE_SUFFIX);
         }
 
         long totalBytes = 0;
@@ -125,7 +130,7 @@ public class GraphService {
             }
         }
         if (totalBytes > graphConfig.getMaxBatchBytes()) {
-            throw new GraphContentTooLargeException("批量保存总体积超出限制");
+            throw new GraphContentTooLargeException(ErrorMessages.GRAPH_BATCH_BYTES_EXCEEDED);
         }
 
         List<GraphSaveResultVO> results = new ArrayList<>(graphs.size());
@@ -135,7 +140,7 @@ public class GraphService {
         return results;
     }
 
-    @Transactional(transactionManager = "postgresTransactionManager")
+    @Transactional(transactionManager = BeanNames.POSTGRES_TRANSACTION_MANAGER)
     public GraphDTO rename(GraphRenameRequest request)
             throws GraphNotFoundException, AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException {
         GraphDTO graph = requireActiveGraph(request.getGraphId());
@@ -145,7 +150,7 @@ public class GraphService {
         return graphRepository.findActiveByGraphId(graph.getGraphId());
     }
 
-    @Transactional(transactionManager = "postgresTransactionManager")
+    @Transactional(transactionManager = BeanNames.POSTGRES_TRANSACTION_MANAGER)
     public GraphDTO move(GraphMoveRequest request)
             throws GraphNotFoundException, GraphParentInvalidException, AtlasNotFoundException, AtlasForbiddenException,
                     AtlasNotVisibleException {
@@ -157,7 +162,7 @@ public class GraphService {
         return graphRepository.findActiveByGraphId(graph.getGraphId());
     }
 
-    @Transactional(transactionManager = "postgresTransactionManager")
+    @Transactional(transactionManager = BeanNames.POSTGRES_TRANSACTION_MANAGER)
     public List<String> delete(String graphId, List<Long> userIds)
             throws GraphNotFoundException, AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException {
         GraphDTO graph = requireActiveGraph(graphId);
@@ -181,7 +186,7 @@ public class GraphService {
             }
         }
         if (total > graphConfig.getMaxListContentBytes()) {
-            throw new GraphContentTooLargeException("图集内容总体积超出限制，请改用逐图拉取");
+            throw new GraphContentTooLargeException(ErrorMessages.GRAPH_LIST_CONTENT_TOO_LARGE);
         }
         return rows;
     }
@@ -229,8 +234,8 @@ public class GraphService {
             throws GraphIdInvalidException, GraphIdExistsException, GraphContentTooLargeException,
                     GraphParentInvalidException, GraphRevConflictException, BadRequestException {
         GraphDTO existing = graphRepository.findByGraphIdIncludingDeleted(request.getGraphId());
-        if (existing != null && existing.getDeleted() != null && existing.getDeleted() != 0) {
-            throw new GraphIdExistsException("图 ID 已存在（含已删除）");
+        if (existing != null && existing.getDeleted() != null && existing.getDeleted() != GraphConstants.NOT_DELETED) {
+            throw new GraphIdExistsException(ErrorMessages.GRAPH_ID_EXISTS_INCLUDING_DELETED);
         }
         if (existing == null) {
             return createGraph(request, contentJson);
@@ -240,8 +245,8 @@ public class GraphService {
 
     private GraphDTO createGraph(GraphSaveRequest request, String contentJson)
             throws GraphIdExistsException, GraphParentInvalidException, BadRequestException {
-        if (request.getRev() != null && request.getRev() != 0) {
-            throw new BadRequestException("创建图时 rev 必须为 0");
+        if (request.getRev() != null && request.getRev() != GraphConstants.INITIAL_REV) {
+            throw new BadRequestException(ErrorMessages.GRAPH_CREATE_REV_MUST_BE_ZERO);
         }
         validateParent(request.getAtlasId(), request.getGraphId(), request.getParentGraphId(), false);
 
@@ -252,8 +257,8 @@ public class GraphService {
         dto.setName(request.getName().trim());
         dto.setParentGraphId(request.getParentGraphId());
         dto.setContent(request.getContent());
-        dto.setRev(1);
-        dto.setDeleted(0);
+        dto.setRev(GraphConstants.FIRST_REV);
+        dto.setDeleted(GraphConstants.NOT_DELETED);
         dto.setCreatedAt(now);
         dto.setUpdatedAt(now);
         try {
@@ -264,15 +269,15 @@ public class GraphService {
             insert.setName(dto.getName());
             insert.setParentGraphId(dto.getParentGraphId());
             insert.setContent(OBJECT_MAPPER.readTree(contentJson));
-            insert.setRev(1);
-            insert.setDeleted(0);
+            insert.setRev(GraphConstants.FIRST_REV);
+            insert.setDeleted(GraphConstants.NOT_DELETED);
             insert.setCreatedAt(now);
             insert.setUpdatedAt(now);
             graphRepository.insert(insert);
         } catch (DuplicateKeyException e) {
-            throw new GraphIdExistsException("图 ID 已存在");
+            throw new GraphIdExistsException(ErrorMessages.GRAPH_ID_EXISTS);
         } catch (JsonProcessingException e) {
-            throw new BadRequestException("content 不是合法 JSON");
+            throw new BadRequestException(ErrorMessages.GRAPH_CONTENT_INVALID_JSON);
         }
         return graphRepository.findActiveByGraphId(request.getGraphId());
     }
@@ -280,9 +285,9 @@ public class GraphService {
     private GraphDTO updateGraph(GraphSaveRequest request, GraphDTO existing, String contentJson)
             throws GraphRevConflictException, BadRequestException {
         if (!existing.getAtlasId().equals(request.getAtlasId())) {
-            throw new BadRequestException("不允许跨图集修改归属");
+            throw new BadRequestException(ErrorMessages.GRAPH_ATLAS_MISMATCH);
         }
-        int expected = request.getRev() == null ? -1 : request.getRev();
+        int expected = request.getRev() == null ? GraphConstants.MISSING_REV : request.getRev();
         int newRev = existing.getRev() + 1;
         long now = System.currentTimeMillis();
         boolean ok = graphRepository.updateContent(
@@ -305,23 +310,23 @@ public class GraphService {
 
     private void validateGraphId(String graphId) throws GraphIdInvalidException {
         if (!StringUtils.hasText(graphId) || !GRAPH_ID_PATTERN.matcher(graphId).matches()) {
-            throw new GraphIdInvalidException("图 ID 格式非法");
+            throw new GraphIdInvalidException(ErrorMessages.GRAPH_ID_INVALID);
         }
     }
 
     private String validateAndSerializeContent(JsonNode content) throws BadRequestException {
         if (content == null || !content.isObject()) {
-            throw new BadRequestException("content 必须为 JSON 对象");
+            throw new BadRequestException(ErrorMessages.GRAPH_CONTENT_NOT_OBJECT);
         }
-        JsonNode nodes = content.get("nodes");
-        JsonNode edges = content.get("edges");
+        JsonNode nodes = content.get(GraphConstants.CONTENT_NODES);
+        JsonNode edges = content.get(GraphConstants.CONTENT_EDGES);
         if (nodes == null || !nodes.isArray() || edges == null || !edges.isArray()) {
-            throw new BadRequestException("content 顶层必须包含 nodes / edges 数组");
+            throw new BadRequestException(ErrorMessages.GRAPH_CONTENT_MISSING_ARRAYS);
         }
         try {
             return OBJECT_MAPPER.writeValueAsString(content);
         } catch (JsonProcessingException e) {
-            throw new BadRequestException("content 不是合法 JSON");
+            throw new BadRequestException(ErrorMessages.GRAPH_CONTENT_INVALID_JSON);
         }
     }
 

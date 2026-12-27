@@ -1,6 +1,9 @@
 package com.flydeer.service.user;
 
 import com.flydeer.common.config.PhoneConfig;
+import com.flydeer.common.constants.ErrorMessages;
+import com.flydeer.common.constants.HttpConstants;
+import com.flydeer.common.constants.UserConstants;
 import com.flydeer.common.exception.auth.NeedVerifyException;
 import com.flydeer.common.exception.business.*;
 import com.flydeer.common.exception.request.BadRequestException;
@@ -75,7 +78,7 @@ public class UserService {
     @Transactional
     public UserInfoDTO loginOrRegisterOauth(LoginChannelEnum channel, OauthUserRecord info)
             throws UserInvalidException {
-        UserInfoDTO exist = userInfoRepository.selectByChannelAndUid(channel, info.channelUid());
+        UserInfoDTO exist = userInfoRepository.selectByChannelAndUid(channel, info.getChannelUid());
         if (exist != null) {
             ensureActive(exist);
             return exist;
@@ -83,19 +86,19 @@ public class UserService {
         try {
             return userInfoRepository.insertByOauth(
                     channel,
-                    info.channelUid(),
-                    TextUtils.trimText(info.username(), userConfig.getMaxNameLength()),
-                    clipOrDrop(info.avatarUrl(), userConfig.getMaxAvatarUrlLength()),
-                    clipOrDrop(info.bio(), userConfig.getMaxBioLength()));
+                    info.getChannelUid(),
+                    TextUtils.trimText(info.getUsername(), userConfig.getMaxNameLength()),
+                    clipOrDrop(info.getAvatarUrl(), userConfig.getMaxAvatarUrlLength()),
+                    clipOrDrop(info.getBio(), userConfig.getMaxBioLength()));
         } catch (DataIntegrityViolationException ex) {
-            return requireExisting(channel, info.channelUid());
+            return requireExisting(channel, info.getChannelUid());
         }
     }
 
     private UserInfoDTO requireExisting(LoginChannelEnum channel, String channelUid) throws UserInvalidException {
         UserInfoDTO exist = userInfoRepository.selectByChannelAndUid(channel, channelUid);
         if (exist == null) {
-            throw new IllegalStateException("user missing after unique constraint conflict");
+            throw new IllegalStateException(ErrorMessages.USER_MISSING_AFTER_CONFLICT);
         }
         ensureActive(exist);
         return exist;
@@ -136,7 +139,7 @@ public class UserService {
             changed = true;
         }
         if (!changed) {
-            throw new BadRequestException("至少需要更新一个资料字段");
+            throw new BadRequestException(ErrorMessages.PROFILE_FIELD_REQUIRED);
         }
         userInfoRepository.update(dto);
         return user;
@@ -227,36 +230,40 @@ public class UserService {
 
     private String normalizeName(String name) throws BadRequestException {
         if (StringUtils.isBlank(name)) {
-            throw new BadRequestException("用户名称不能为空");
+            throw new BadRequestException(ErrorMessages.USER_NAME_REQUIRED);
         }
         String trimmed = name.trim();
         if (trimmed.length() > userConfig.getMaxNameLength()) {
-            throw new BadRequestException("用户名称最多" + userConfig.getMaxNameLength() + "个字符");
+            throw new BadRequestException(
+                    ErrorMessages.USER_NAME_TOO_LONG_PREFIX + userConfig.getMaxNameLength() + ErrorMessages.CHAR_UNIT);
         }
         return trimmed;
     }
 
     private String normalizeAvatarUrl(String avatarUrl) throws BadRequestException {
         if (StringUtils.isBlank(avatarUrl)) {
-            return "";
+            return HttpConstants.EMPTY;
         }
         String trimmed = avatarUrl.trim();
         if (trimmed.length() > userConfig.getMaxAvatarUrlLength()) {
-            throw new BadRequestException("头像地址最多" + userConfig.getMaxAvatarUrlLength() + "个字符");
+            throw new BadRequestException(ErrorMessages.AVATAR_URL_TOO_LONG_PREFIX
+                    + userConfig.getMaxAvatarUrlLength()
+                    + ErrorMessages.CHAR_UNIT);
         }
-        if (!trimmed.startsWith("https://") && !trimmed.startsWith("http://")) {
-            throw new BadRequestException("头像地址必须是 http 或 https URL");
+        if (!trimmed.startsWith(UserConstants.HTTPS_SCHEME) && !trimmed.startsWith(UserConstants.HTTP_SCHEME)) {
+            throw new BadRequestException(ErrorMessages.AVATAR_URL_SCHEME);
         }
         return trimmed;
     }
 
     private String normalizeBio(String bio) throws BadRequestException {
         if (StringUtils.isBlank(bio)) {
-            return "";
+            return HttpConstants.EMPTY;
         }
         String trimmed = bio.trim();
         if (trimmed.length() > userConfig.getMaxBioLength()) {
-            throw new BadRequestException("个人简介最多" + userConfig.getMaxBioLength() + "个字符");
+            throw new BadRequestException(
+                    ErrorMessages.BIO_TOO_LONG_PREFIX + userConfig.getMaxBioLength() + ErrorMessages.CHAR_UNIT);
         }
         return trimmed;
     }

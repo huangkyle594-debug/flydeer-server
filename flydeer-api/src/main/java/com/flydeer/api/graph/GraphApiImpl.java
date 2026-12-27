@@ -47,7 +47,7 @@ public class GraphApiImpl implements GraphApi {
     public GraphBatchSaveVO batchSave(@Valid GraphBatchSaveRequest request)
             throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException, BadRequestException {
         List<GraphSaveResultVO> results = graphService.batchSave(request);
-        int okCount = (int) results.stream().filter(GraphSaveResultVO::ok).count();
+        int okCount = (int) results.stream().filter(GraphSaveResultVO::isOk).count();
         return new GraphBatchSaveVO(okCount, results);
     }
 

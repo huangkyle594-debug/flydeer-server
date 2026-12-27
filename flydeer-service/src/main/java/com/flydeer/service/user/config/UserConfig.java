@@ -1,5 +1,7 @@
 package com.flydeer.service.user.config;
 
+import com.flydeer.common.constants.ConfigPrefixes;
+import com.flydeer.common.constants.UserConstants;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.Getter;
@@ -9,7 +11,7 @@ import org.springframework.util.CollectionUtils;
 
 @Getter
 @Setter
-@ConfigurationProperties(prefix = "app.user")
+@ConfigurationProperties(prefix = ConfigPrefixes.USER)
 public class UserConfig {
 
     /**
@@ -17,11 +19,11 @@ public class UserConfig {
      */
     private List<Long> adminIds = new ArrayList<>();
 
-    private int maxNameLength = 10;
+    private int maxNameLength = UserConstants.DEFAULT_MAX_NAME_LENGTH;
 
-    private int maxAvatarUrlLength = 512;
+    private int maxAvatarUrlLength = UserConstants.DEFAULT_MAX_AVATAR_URL_LENGTH;
 
-    private int maxBioLength = 200;
+    private int maxBioLength = UserConstants.DEFAULT_MAX_BIO_LENGTH;
 
     public boolean isAdmin(Long userId) {
         return userId != null && !CollectionUtils.isEmpty(adminIds) && adminIds.contains(userId);

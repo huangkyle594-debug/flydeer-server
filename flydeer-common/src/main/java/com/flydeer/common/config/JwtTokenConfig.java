@@ -1,5 +1,6 @@
 package com.flydeer.common.config;
 
+import com.flydeer.common.constants.ConfigPrefixes;
 import java.time.Duration;
 import lombok.Getter;
 import lombok.Setter;
@@ -7,7 +8,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @Getter
 @Setter
-@ConfigurationProperties(prefix = "app.jwt")
+@ConfigurationProperties(prefix = ConfigPrefixes.JWT)
 public class JwtTokenConfig {
 
     private String secret;

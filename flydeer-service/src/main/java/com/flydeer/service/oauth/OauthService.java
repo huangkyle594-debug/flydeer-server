@@ -1,5 +1,6 @@
 package com.flydeer.service.oauth;
 
+import com.flydeer.common.constants.ErrorMessages;
 import com.flydeer.common.exception.auth.OauthExchangeException;
 import com.flydeer.common.exception.auth.OauthUrlBuildException;
 import com.flydeer.common.exception.auth.OauthValidateException;
@@ -54,7 +55,7 @@ public class OauthService {
     private OauthExchanger require(LoginChannelEnum channel) {
         OauthExchanger exchanger = exchangers.get(channel);
         if (exchanger == null) {
-            throw new IllegalArgumentException("unsupported oauth channel: " + channel);
+            throw new IllegalArgumentException(ErrorMessages.OAUTH_CHANNEL_UNSUPPORTED_PREFIX + channel);
         }
         return exchanger;
     }

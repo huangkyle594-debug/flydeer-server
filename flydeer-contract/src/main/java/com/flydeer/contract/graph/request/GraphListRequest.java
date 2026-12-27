@@ -1,5 +1,6 @@
 package com.flydeer.contract.graph.request;
 
+import com.flydeer.common.constants.ValidationMessages;
 import com.flydeer.contract.common.request.ApiRequest;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -11,7 +12,7 @@ import lombok.Setter;
 @NoArgsConstructor
 public class GraphListRequest extends ApiRequest {
 
-    @NotNull(message = "图集ID不能为空")
+    @NotNull(message = ValidationMessages.ATLAS_ID_REQUIRED)
     private Long atlasId;
 
     private String keyword;

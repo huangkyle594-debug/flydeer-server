@@ -1,5 +1,6 @@
 package com.flydeer.common.exception.request;
 
+import com.flydeer.common.constants.ErrorMessages;
 import com.flydeer.common.exception.ErrorCodes;
 
 public class GraphContentTooLargeException extends BadRequestException {
@@ -9,6 +10,6 @@ public class GraphContentTooLargeException extends BadRequestException {
     }
 
     public GraphContentTooLargeException() {
-        this("图内容超出体积限制");
+        this(ErrorMessages.GRAPH_CONTENT_TOO_LARGE);
     }
 }

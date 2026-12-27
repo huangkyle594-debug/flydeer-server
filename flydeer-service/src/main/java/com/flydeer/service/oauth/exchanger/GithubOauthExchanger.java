@@ -1,6 +1,9 @@
 package com.flydeer.service.oauth.exchanger;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.flydeer.common.constants.BeanNames;
+import com.flydeer.common.constants.HttpConstants;
+import com.flydeer.common.constants.OauthConstants;
 import com.flydeer.contract.user.enums.LoginChannelEnum;
 import com.flydeer.service.oauth.config.GithubOauthConfig;
 import com.flydeer.service.oauth.config.OauthConfig;
@@ -21,7 +24,7 @@ public class GithubOauthExchanger extends AbstractOauthExchanger {
 
     public GithubOauthExchanger(
             OauthConfig oauthConfig,
-            @Qualifier("oauthRestClient") RestClient restClient,
+            @Qualifier(BeanNames.OAUTH_REST_CLIENT) RestClient restClient,
             ObjectMapper mapper,
             GithubOauthConfig githubOauthConfig) {
         super(oauthConfig, restClient, mapper);
@@ -36,14 +39,14 @@ public class GithubOauthExchanger extends AbstractOauthExchanger {
     @Override
     public String tokenBody(String code) {
         MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
-        form.add("client_id", githubOauthConfig.getClientId());
-        form.add("client_secret", githubOauthConfig.getClientSecret());
-        form.add("code", code);
-        form.add("redirect_uri", redirectUri());
+        form.add(OauthConstants.PARAM_CLIENT_ID, githubOauthConfig.getClientId());
+        form.add(OauthConstants.PARAM_CLIENT_SECRET, githubOauthConfig.getClientSecret());
+        form.add(OauthConstants.PARAM_CODE, code);
+        form.add(OauthConstants.PARAM_REDIRECT_URI, redirectUri());
         return restClient
                 .post()
                 .uri(URI.create(githubOauthConfig.getTokenUrl()))
-                .header("Accept", "application/json")
+                .header(HttpConstants.HEADER_ACCEPT, HttpConstants.MEDIA_TYPE_JSON)
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .body(form)
                 .retrieve()
@@ -58,8 +61,8 @@ public class GithubOauthExchanger extends AbstractOauthExchanger {
         return restClient
                 .get()
                 .uri(uri)
-                .header("Authorization", "Bearer " + accessToken)
-                .header("Accept", "application/vnd.github+json")
+                .header(HttpConstants.HEADER_AUTHORIZATION, HttpConstants.BEARER_PREFIX + accessToken)
+                .header(HttpConstants.HEADER_ACCEPT, HttpConstants.MEDIA_TYPE_GITHUB_JSON)
                 .retrieve()
                 .body(String.class);
     }

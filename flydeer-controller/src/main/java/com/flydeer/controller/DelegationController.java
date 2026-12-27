@@ -1,5 +1,6 @@
 package com.flydeer.controller;
 
+import com.flydeer.common.constants.ApiPaths;
 import com.flydeer.common.exception.auth.NeedVerifyException;
 import com.flydeer.common.exception.business.DelegateNotFoundException;
 import com.flydeer.common.exception.business.UserInvalidException;
@@ -28,7 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @AllArgsConstructor
-@RequestMapping("/api/v1/delegations")
+@RequestMapping(ApiPaths.DELEGATIONS)
 public class DelegationController {
 
     private final UserDelegateApi userDelegateApi;
@@ -48,21 +49,21 @@ public class DelegationController {
         return ApiResult.ok(userDelegateApi.create(request));
     }
 
-    @PutMapping("/{id}/acceptance")
+    @PutMapping(ApiPaths.DELEGATIONS_ACCEPTANCE)
     public ApiResult<DelegateVO> accept(
             @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.VERIFIED)
                     DelegationIdRequest request,
-            @PathVariable("id") Long id)
+            @PathVariable(ApiPaths.VAR_ID) Long id)
             throws UserNotFoundException, UserInvalidException, DelegateNotFoundException, NeedVerifyException {
         request.setDelegationId(id);
         return ApiResult.ok(userDelegateApi.accept(request));
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping(ApiPaths.DELEGATIONS_ID)
     public ApiResult<DelegateVO> revoke(
             @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.VERIFIED)
                     DelegationIdRequest request,
-            @PathVariable("id") Long id)
+            @PathVariable(ApiPaths.VAR_ID) Long id)
             throws DelegateNotFoundException {
         request.setDelegationId(id);
         return ApiResult.ok(userDelegateApi.revoke(request));

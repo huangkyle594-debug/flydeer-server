@@ -1,5 +1,6 @@
 package com.flydeer.repository.postgres.typehandler;
 
+import com.flydeer.common.constants.GraphConstants;
 import java.sql.CallableStatement;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -18,7 +19,7 @@ public class JsonbStringTypeHandler extends BaseTypeHandler<String> {
     public void setNonNullParameter(PreparedStatement ps, int i, String parameter, JdbcType jdbcType)
             throws SQLException {
         PGobject jsonObject = new PGobject();
-        jsonObject.setType("jsonb");
+        jsonObject.setType(GraphConstants.JSONB_TYPE);
         jsonObject.setValue(parameter);
         ps.setObject(i, jsonObject);
     }

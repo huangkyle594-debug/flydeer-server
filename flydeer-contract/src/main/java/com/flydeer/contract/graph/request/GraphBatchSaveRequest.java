@@ -1,5 +1,7 @@
 package com.flydeer.contract.graph.request;
 
+import com.flydeer.common.constants.GraphConstants;
+import com.flydeer.common.constants.ValidationMessages;
 import com.flydeer.contract.common.request.ApiRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
@@ -15,11 +17,11 @@ import lombok.Setter;
 @NoArgsConstructor
 public class GraphBatchSaveRequest extends ApiRequest {
 
-    @NotNull(message = "图集ID不能为空")
+    @NotNull(message = ValidationMessages.ATLAS_ID_REQUIRED)
     private Long atlasId;
 
-    @NotEmpty(message = "graphs不能为空")
-    @Size(max = 20, message = "单次最多保存20张图")
+    @NotEmpty(message = ValidationMessages.GRAPHS_REQUIRED)
+    @Size(max = GraphConstants.MAX_BATCH_SIZE, message = ValidationMessages.GRAPH_BATCH_TOO_LARGE)
     @Valid
     private List<GraphBatchItemRequest> graphs;
 }

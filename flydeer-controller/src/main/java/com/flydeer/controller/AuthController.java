@@ -1,5 +1,6 @@
 package com.flydeer.controller;
 
+import com.flydeer.common.constants.ApiPaths;
 import com.flydeer.common.exception.auth.NeedLoginException;
 import com.flydeer.common.exception.auth.NeedVerifyException;
 import com.flydeer.common.exception.auth.OauthExchangeException;
@@ -40,19 +41,19 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @AllArgsConstructor
-@RequestMapping("/api/v1/auth")
+@RequestMapping(ApiPaths.AUTH)
 public class AuthController {
 
     private final AuthorizationApi authorizationApi;
     private final AuthCookieSupport authCookieSupport;
 
-    @PostMapping("/sms/codes")
+    @PostMapping(ApiPaths.AUTH_SMS_CODES)
     public ApiResult<Void> sendSms(@AuthCheck @RequestBody SendSmsCodeRequest request) throws SmsSendException {
         authorizationApi.sendSmsCode(request);
         return ApiResult.ok();
     }
 
-    @PostMapping("/sms/sessions")
+    @PostMapping(ApiPaths.AUTH_SMS_SESSIONS)
     public ApiResult<JwtTokenVO> smsLogin(@AuthCheck @RequestBody SmsLoginRequest request, HttpServletResponse response)
             throws SmsVerifyException, UserInvalidException, TokenIssueException {
         JwtTokenVO tokens = authorizationApi.loginBySms(request);
@@ -60,20 +61,20 @@ public class AuthController {
         return ApiResult.ok(tokens.clearRefreshToken());
     }
 
-    @GetMapping("/oauth/{provider}")
+    @GetMapping(ApiPaths.AUTH_OAUTH_PROVIDER)
     public ApiResult<OauthUrlVO> authorize(
-            @AuthCheck OauthLoginRequest request, @PathVariable("provider") String provider)
+            @AuthCheck OauthLoginRequest request, @PathVariable(ApiPaths.VAR_PROVIDER) String provider)
             throws OauthProviderInvalidException, OauthUrlBuildException {
         request.setChannel(LoginChannelEnum.requireOauthProvider(provider));
         return ApiResult.ok(authorizationApi.oauthLoginUrl(request));
     }
 
-    @GetMapping("/oauth/{provider}/callback")
+    @GetMapping(ApiPaths.AUTH_OAUTH_CALLBACK)
     public void callback(
             @AuthCheck OauthCallbackRequest request,
-            @PathVariable("provider") String provider,
-            @RequestParam("code") String code,
-            @RequestParam("state") String state,
+            @PathVariable(ApiPaths.VAR_PROVIDER) String provider,
+            @RequestParam(ApiPaths.VAR_CODE) String code,
+            @RequestParam(ApiPaths.VAR_STATE) String state,
             HttpServletResponse response)
             throws IOException, OauthProviderInvalidException, OauthValidateException, OauthExchangeException,
                     UserInvalidException, TokenIssueException {
@@ -85,7 +86,7 @@ public class AuthController {
         response.sendRedirect(authCookieSupport.buildOauthSuccessRedirect(tokens.getAccessToken()));
     }
 
-    @PostMapping("/sessions/refresh")
+    @PostMapping(ApiPaths.AUTH_SESSIONS_REFRESH)
     public ApiResult<JwtTokenVO> refresh(
             @AuthCheck RefreshTokenRequest refreshRequest, HttpServletRequest request, HttpServletResponse response)
             throws RefreshTokenParseException, UserNotFoundException, UserInvalidException, NeedLoginException,
@@ -100,7 +101,7 @@ public class AuthController {
         return ApiResult.ok(tokens.clearRefreshToken());
     }
 
-    @DeleteMapping("/sessions/current")
+    @DeleteMapping(ApiPaths.AUTH_SESSIONS_CURRENT)
     public ApiResult<Void> logout(HttpServletResponse response) {
         authorizationApi.logout();
         authCookieSupport.clearRefreshCookie(response);

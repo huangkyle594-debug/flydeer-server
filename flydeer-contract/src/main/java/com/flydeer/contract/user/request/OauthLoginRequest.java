@@ -1,5 +1,6 @@
 package com.flydeer.contract.user.request;
 
+import com.flydeer.common.constants.ValidationMessages;
 import com.flydeer.contract.common.request.ApiRequest;
 import com.flydeer.contract.user.enums.LoginChannelEnum;
 import jakarta.validation.constraints.NotNull;
@@ -12,6 +13,6 @@ import lombok.Setter;
 @NoArgsConstructor
 public class OauthLoginRequest extends ApiRequest {
 
-    @NotNull(message = "未知登录渠道")
+    @NotNull(message = ValidationMessages.CHANNEL_UNKNOWN)
     private LoginChannelEnum channel;
 }

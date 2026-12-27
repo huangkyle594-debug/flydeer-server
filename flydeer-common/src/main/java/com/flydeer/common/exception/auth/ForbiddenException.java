@@ -1,5 +1,6 @@
 package com.flydeer.common.exception.auth;
 
+import com.flydeer.common.constants.HttpStatusCodes;
 import com.flydeer.common.exception.AppException;
 
 /**
@@ -8,6 +9,6 @@ import com.flydeer.common.exception.AppException;
 public class ForbiddenException extends AppException {
 
     public ForbiddenException(int code, String message) {
-        super(code, 403, message);
+        super(code, HttpStatusCodes.FORBIDDEN, message);
     }
 }

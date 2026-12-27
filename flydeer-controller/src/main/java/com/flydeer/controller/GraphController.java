@@ -1,5 +1,6 @@
 package com.flydeer.controller;
 
+import com.flydeer.common.constants.ApiPaths;
 import com.flydeer.common.exception.business.AtlasForbiddenException;
 import com.flydeer.common.exception.business.AtlasNotFoundException;
 import com.flydeer.common.exception.business.AtlasNotVisibleException;
@@ -39,46 +40,46 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @AllArgsConstructor
-@RequestMapping("/api/v1/struct-mind")
+@RequestMapping(ApiPaths.STRUCT_MIND)
 public class GraphController {
 
     private final GraphApi graphApi;
 
-    @GetMapping("/atlases/{atlasId}/graphs")
+    @GetMapping(ApiPaths.GRAPHS_BY_ATLAS)
     public ApiResult<List<GraphMetaVO>> list(
             @AuthCheck(resolve = AuthResolveLevel.DELEGATE) GraphListRequest request,
-            @PathVariable("atlasId") Long atlasId)
+            @PathVariable(ApiPaths.VAR_ATLAS_ID) Long atlasId)
             throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException,
                     AtlasNotPublishedException {
         request.setAtlasId(atlasId);
         return ApiResult.ok(graphApi.list(request));
     }
 
-    @GetMapping("/atlases/{atlasId}/graphs/content")
+    @GetMapping(ApiPaths.GRAPHS_CONTENT_BY_ATLAS)
     public ApiResult<List<GraphVO>> listContent(
             @AuthCheck(resolve = AuthResolveLevel.DELEGATE) GraphListRequest request,
-            @PathVariable("atlasId") Long atlasId)
+            @PathVariable(ApiPaths.VAR_ATLAS_ID) Long atlasId)
             throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException,
                     AtlasNotPublishedException, GraphContentTooLargeException {
         request.setAtlasId(atlasId);
         return ApiResult.ok(graphApi.listContent(request));
     }
 
-    @GetMapping("/graphs/{graphId}")
+    @GetMapping(ApiPaths.GRAPHS_ID)
     public ApiResult<GraphVO> detail(
             @AuthCheck(resolve = AuthResolveLevel.DELEGATE) GraphIdRequest request,
-            @PathVariable("graphId") String graphId)
+            @PathVariable(ApiPaths.VAR_GRAPH_ID) String graphId)
             throws GraphNotFoundException, AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException,
                     AtlasNotPublishedException {
         request.setGraphId(graphId);
         return ApiResult.ok(graphApi.detail(request));
     }
 
-    @PutMapping("/graphs/{graphId}")
+    @PutMapping(ApiPaths.GRAPHS_ID)
     public ApiResult<GraphMetaVO> save(
             @AuthCheck(resolve = AuthResolveLevel.DELEGATE, required = AuthRequiredLevel.VERIFIED) @RequestBody
                     GraphSaveRequest request,
-            @PathVariable("graphId") String graphId)
+            @PathVariable(ApiPaths.VAR_GRAPH_ID) String graphId)
             throws GraphIdInvalidException, GraphIdExistsException, GraphContentTooLargeException,
                     GraphParentInvalidException, GraphRevConflictException, AtlasNotFoundException,
                     AtlasForbiddenException, AtlasNotVisibleException, BadRequestException {
@@ -86,43 +87,43 @@ public class GraphController {
         return ApiResult.ok(graphApi.save(request));
     }
 
-    @PutMapping("/atlases/{atlasId}/graphs")
+    @PutMapping(ApiPaths.GRAPHS_BY_ATLAS)
     public ApiResult<GraphBatchSaveVO> batchSave(
             @AuthCheck(resolve = AuthResolveLevel.DELEGATE, required = AuthRequiredLevel.VERIFIED) @RequestBody
                     GraphBatchSaveRequest request,
-            @PathVariable("atlasId") Long atlasId)
+            @PathVariable(ApiPaths.VAR_ATLAS_ID) Long atlasId)
             throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException, BadRequestException,
                     GraphContentTooLargeException {
         request.setAtlasId(atlasId);
         return ApiResult.ok(graphApi.batchSave(request));
     }
 
-    @PatchMapping("/graphs/{graphId}")
+    @PatchMapping(ApiPaths.GRAPHS_ID)
     public ApiResult<GraphMetaVO> rename(
             @AuthCheck(resolve = AuthResolveLevel.DELEGATE, required = AuthRequiredLevel.VERIFIED) @RequestBody
                     GraphRenameRequest request,
-            @PathVariable("graphId") String graphId)
+            @PathVariable(ApiPaths.VAR_GRAPH_ID) String graphId)
             throws GraphNotFoundException, AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException {
         request.setGraphId(graphId);
         return ApiResult.ok(graphApi.rename(request));
     }
 
-    @PutMapping("/graphs/{graphId}/parent")
+    @PutMapping(ApiPaths.GRAPHS_PARENT)
     public ApiResult<GraphMetaVO> move(
             @AuthCheck(resolve = AuthResolveLevel.DELEGATE, required = AuthRequiredLevel.VERIFIED) @RequestBody
                     GraphMoveRequest request,
-            @PathVariable("graphId") String graphId)
+            @PathVariable(ApiPaths.VAR_GRAPH_ID) String graphId)
             throws GraphNotFoundException, GraphParentInvalidException, AtlasNotFoundException, AtlasForbiddenException,
                     AtlasNotVisibleException {
         request.setGraphId(graphId);
         return ApiResult.ok(graphApi.move(request));
     }
 
-    @DeleteMapping("/graphs/{graphId}")
+    @DeleteMapping(ApiPaths.GRAPHS_ID)
     public ApiResult<GraphDeleteVO> delete(
             @AuthCheck(resolve = AuthResolveLevel.DELEGATE, required = AuthRequiredLevel.VERIFIED)
                     GraphIdRequest request,
-            @PathVariable("graphId") String graphId)
+            @PathVariable(ApiPaths.VAR_GRAPH_ID) String graphId)
             throws GraphNotFoundException, AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException {
         request.setGraphId(graphId);
         return ApiResult.ok(graphApi.delete(request));

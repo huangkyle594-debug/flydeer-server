@@ -1,5 +1,6 @@
 package com.flydeer.controller;
 
+import com.flydeer.common.constants.ApiPaths;
 import com.flydeer.common.exception.auth.NeedVerifyException;
 import com.flydeer.common.exception.auth.SmsSendException;
 import com.flydeer.common.exception.auth.SmsVerifyException;
@@ -37,13 +38,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @AllArgsConstructor
-@RequestMapping("/api/v1/users")
+@RequestMapping(ApiPaths.USERS)
 public class UserController {
 
     private final UserProfileApi userProfileApi;
     private final AuthCookieSupport authCookieSupport;
 
-    @GetMapping("/me")
+    @GetMapping(ApiPaths.USERS_ME)
     public ApiResult<UserProfileVO> me(
             @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.AUTHENTICATED) @Valid
                     ApiRequest request)
@@ -51,7 +52,7 @@ public class UserController {
         return ApiResult.ok(userProfileApi.me(request));
     }
 
-    @PatchMapping("/me")
+    @PatchMapping(ApiPaths.USERS_ME)
     public ApiResult<ProfileUpdateVO> updateProfile(
             @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.VERIFIED) @Valid @RequestBody
                     UpdateProfileRequest request,
@@ -59,16 +60,16 @@ public class UserController {
             throws UserNotFoundException, UserInvalidException, NeedVerifyException, BadRequestException,
                     TokenIssueException {
         ProfileUpdateVO updated = userProfileApi.updateProfile(request);
-        if (updated.refreshToken() != null) {
+        if (updated.getRefreshToken() != null) {
             JwtTokenVO tokens = new JwtTokenVO();
-            tokens.setAccessToken(updated.accessToken());
-            tokens.setRefreshToken(updated.refreshToken());
+            tokens.setAccessToken(updated.getAccessToken());
+            tokens.setRefreshToken(updated.getRefreshToken());
             authCookieSupport.writeRefreshCookie(response, tokens);
         }
-        return ApiResult.ok(new ProfileUpdateVO(updated.profile(), updated.accessToken(), null));
+        return ApiResult.ok(new ProfileUpdateVO(updated.getProfile(), updated.getAccessToken(), null));
     }
 
-    @PostMapping("/me/phone/codes")
+    @PostMapping(ApiPaths.USERS_ME_PHONE_CODES)
     public ApiResult<Void> sendBindPhoneCode(
             @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.AUTHENTICATED) @Valid @RequestBody
                     SendSmsCodeRequest request)
@@ -77,7 +78,7 @@ public class UserController {
         return ApiResult.ok();
     }
 
-    @PutMapping("/me/phone")
+    @PutMapping(ApiPaths.USERS_ME_PHONE)
     public ApiResult<JwtTokenVO> bindPhone(
             @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.AUTHENTICATED) @Valid @RequestBody
                     BindPhoneRequest request,
@@ -89,7 +90,7 @@ public class UserController {
         return ApiResult.ok(token.clearRefreshToken());
     }
 
-    @DeleteMapping("/me")
+    @DeleteMapping(ApiPaths.USERS_ME)
     public ApiResult<Void> cancel(
             @AuthCheck(resolve = AuthResolveLevel.SELF, required = AuthRequiredLevel.AUTHENTICATED) @Valid
                     ApiRequest request,

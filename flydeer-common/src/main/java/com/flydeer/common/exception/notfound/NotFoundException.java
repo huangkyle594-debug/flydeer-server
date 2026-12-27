@@ -1,5 +1,6 @@
 package com.flydeer.common.exception.notfound;
 
+import com.flydeer.common.constants.HttpStatusCodes;
 import com.flydeer.common.exception.AppException;
 
 /**
@@ -8,6 +9,6 @@ import com.flydeer.common.exception.AppException;
 public class NotFoundException extends AppException {
 
     public NotFoundException(int code, String message) {
-        super(code, 404, message);
+        super(code, HttpStatusCodes.NOT_FOUND, message);
     }
 }

@@ -1,5 +1,6 @@
 package com.flydeer.service.atlas.config;
 
+import com.flydeer.common.constants.ConfigPrefixes;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.Getter;
@@ -8,7 +9,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @Getter
 @Setter
-@ConfigurationProperties(prefix = "app.atlas")
+@ConfigurationProperties(prefix = ConfigPrefixes.ATLAS)
 public class AtlasConfig {
 
     /**

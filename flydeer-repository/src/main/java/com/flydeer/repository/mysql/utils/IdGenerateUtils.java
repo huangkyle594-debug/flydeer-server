@@ -1,5 +1,6 @@
 package com.flydeer.repository.mysql.utils;
 
+import com.flydeer.common.constants.IdConstants;
 import com.flydeer.repository.mysql.config.IdGenerateConfig;
 import org.springframework.stereotype.Component;
 
@@ -10,12 +11,10 @@ import org.springframework.stereotype.Component;
 @Component
 public class IdGenerateUtils {
 
-    private static final int WORKER_BITS = 10;
-    private static final int SEQUENCE_BITS = 12;
-    private static final long MAX_WORKER_ID = (1L << WORKER_BITS) - 1;
-    private static final long MAX_SEQUENCE = (1L << SEQUENCE_BITS) - 1;
-    private static final long WORKER_SHIFT = SEQUENCE_BITS;
-    private static final long TIMESTAMP_SHIFT = SEQUENCE_BITS + WORKER_BITS;
+    private static final long MAX_WORKER_ID = (1L << IdConstants.WORKER_BITS) - 1;
+    private static final long MAX_SEQUENCE = (1L << IdConstants.SEQUENCE_BITS) - 1;
+    private static final long WORKER_SHIFT = IdConstants.SEQUENCE_BITS;
+    private static final long TIMESTAMP_SHIFT = IdConstants.SEQUENCE_BITS + IdConstants.WORKER_BITS;
 
     private final long workerId;
     private final long epoch;
@@ -26,11 +25,11 @@ public class IdGenerateUtils {
     public IdGenerateUtils(IdGenerateConfig idGenerateConfig) {
         int configuredWorkerId = idGenerateConfig.getWorkerId();
         if (configuredWorkerId < 0 || configuredWorkerId > MAX_WORKER_ID) {
-            throw new IllegalStateException("app.id.worker-id must be 0-" + MAX_WORKER_ID);
+            throw new IllegalStateException(IdConstants.WORKER_ID_RANGE_ERROR + MAX_WORKER_ID);
         }
         long configuredEpoch = idGenerateConfig.getEpoch();
         if (configuredEpoch <= 0 || configuredEpoch >= System.currentTimeMillis()) {
-            throw new IllegalStateException("app.id.epoch must be a past timestamp in millis");
+            throw new IllegalStateException(IdConstants.EPOCH_ERROR);
         }
         this.workerId = configuredWorkerId;
         this.epoch = configuredEpoch;
@@ -68,7 +67,7 @@ public class IdGenerateUtils {
                 Thread.sleep(timestamp - now);
             } catch (InterruptedException ex) {
                 Thread.currentThread().interrupt();
-                throw new IllegalStateException("interrupted while waiting for clock", ex);
+                throw new IllegalStateException(IdConstants.CLOCK_INTERRUPTED, ex);
             }
             now = System.currentTimeMillis();
         }

@@ -1,6 +1,7 @@
 package com.flydeer.controller.web;
 
 import com.flydeer.common.config.JwtTokenConfig;
+import com.flydeer.common.constants.HttpConstants;
 import com.flydeer.contract.user.vo.JwtTokenVO;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
@@ -24,19 +25,19 @@ public class AuthCookieSupport {
                 .httpOnly(true)
                 .secure(jwtTokenConfig.getRefreshCookieSecure())
                 .path(jwtTokenConfig.getRefreshCookiePath())
-                .sameSite("Lax")
+                .sameSite(HttpConstants.COOKIE_SAME_SITE_LAX)
                 .maxAge(jwtTokenConfig.getRefreshTokenTtl())
                 .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
 
     public void clearRefreshCookie(HttpServletResponse response) {
-        ResponseCookie cookie = ResponseCookie.from(jwtTokenConfig.getRefreshCookieName(), "")
+        ResponseCookie cookie = ResponseCookie.from(jwtTokenConfig.getRefreshCookieName(), HttpConstants.EMPTY)
                 .httpOnly(true)
                 .secure(jwtTokenConfig.getRefreshCookieSecure())
                 .path(jwtTokenConfig.getRefreshCookiePath())
-                .sameSite("Lax")
-                .maxAge(0)
+                .sameSite(HttpConstants.COOKIE_SAME_SITE_LAX)
+                .maxAge(HttpConstants.COOKIE_MAX_AGE_EXPIRED)
                 .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
@@ -57,16 +58,16 @@ public class AuthCookieSupport {
 
     public String extractAccessToken(HttpServletRequest request) {
         String header = request.getHeader(HttpHeaders.AUTHORIZATION);
-        if (header == null || !header.startsWith("Bearer ")) {
+        if (header == null || !header.startsWith(HttpConstants.BEARER_PREFIX)) {
             return null;
         }
-        return header.substring("Bearer ".length()).trim();
+        return header.substring(HttpConstants.BEARER_PREFIX.length()).trim();
     }
 
     public String buildOauthSuccessRedirect(String accessToken) {
         String encoded = URLEncoder.encode(accessToken, StandardCharsets.UTF_8);
         return UriComponentsBuilder.fromUriString(jwtTokenConfig.getRedirectUrl())
-                .fragment("accessToken=" + encoded)
+                .fragment(HttpConstants.ACCESS_TOKEN_FRAGMENT_PREFIX + encoded)
                 .build(true)
                 .toUriString();
     }

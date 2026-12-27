@@ -1,5 +1,6 @@
 package com.flydeer.common.exception.system;
 
+import com.flydeer.common.constants.HttpStatusCodes;
 import com.flydeer.common.exception.AppException;
 
 /**
@@ -8,6 +9,6 @@ import com.flydeer.common.exception.AppException;
 public class SystemException extends AppException {
 
     public SystemException(int code, String message) {
-        super(code, 500, message);
+        super(code, HttpStatusCodes.INTERNAL_SERVER_ERROR, message);
     }
 }

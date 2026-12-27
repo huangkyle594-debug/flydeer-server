@@ -1,4 +1,27 @@
 package com.flydeer.contract.user.vo;
 
-public record UserProfileVO(
-        Long userId, String channel, String name, String avatarUrl, String bio, Boolean verified, String phone) {}
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class UserProfileVO {
+
+    private Long userId;
+
+    private String channel;
+
+    private String name;
+
+    private String avatarUrl;
+
+    private String bio;
+
+    private Boolean verified;
+
+    private String phone;
+}
