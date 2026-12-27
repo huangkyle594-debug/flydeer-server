@@ -13,7 +13,7 @@ public final class ErrorMessages {
     public static final String OAUTH_VALIDATE_FAILED = "第三方登录失败";
     public static final String OAUTH_EXCHANGE_FAILED = "第三方验证失败";
     public static final String OAUTH_URL_BUILD_FAILED = "构建授权服务器请求失败";
-    public static final String TOKEN_ISSUE_FAILED = "令牌签发失败";
+    public static final String TOKEN_ISSUE_FAILED = "Token签发失败";
 
     public static final String USER_NOT_FOUND = "无此用户";
     public static final String USER_DISABLED = "用户已被禁用";
@@ -44,15 +44,15 @@ public final class ErrorMessages {
     public static final String AVATAR_URL_TOO_LONG_PREFIX = "头像地址最多";
     public static final String BIO_TOO_LONG_PREFIX = "个人简介最多";
     public static final String CHAR_UNIT = "个字符";
-    public static final String AVATAR_URL_SCHEME = "头像地址必须是 http 或 https 链接";
+    public static final String AVATAR_URL_SCHEME = "头像地址必须是 http 或 https URL";
     public static final String GRAPH_BATCH_SIZE_PREFIX = "单次最多保存";
     public static final String GRAPH_BATCH_SIZE_SUFFIX = "张图";
     public static final String GRAPH_BATCH_BYTES_EXCEEDED = "批量保存总体积超出限制";
     public static final String GRAPH_LIST_CONTENT_TOO_LARGE = "图集内容总体积超出限制，请改用逐图拉取";
-    public static final String GRAPH_CREATE_REV_MUST_BE_ZERO = "创建图时版本号必须为 0";
-    public static final String GRAPH_CONTENT_INVALID_JSON = "图内容不是合法 JSON";
-    public static final String GRAPH_CONTENT_NOT_OBJECT = "图内容必须为 JSON 对象";
-    public static final String GRAPH_CONTENT_MISSING_ARRAYS = "图内容顶层必须包含节点和连线数组";
+    public static final String GRAPH_CREATE_REV_MUST_BE_ZERO = "创建图时 rev 必须为 0";
+    public static final String GRAPH_CONTENT_INVALID_JSON = "content 不是合法 JSON";
+    public static final String GRAPH_CONTENT_NOT_OBJECT = "content 必须为 JSON 对象";
+    public static final String GRAPH_CONTENT_MISSING_ARRAYS = "content 顶层必须包含 nodes / edges 数组";
     public static final String GRAPH_ATLAS_MISMATCH = "不允许跨图集修改归属";
     public static final String USER_MISSING_AFTER_CONFLICT = "user missing after unique constraint conflict";
 
@@ -61,7 +61,7 @@ public final class ErrorMessages {
     public static final String MALFORMED_BODY = "请求体无法解析";
     public static final String MISSING_PARAMETER_PREFIX = "缺少必要参数: ";
     public static final String PAYLOAD_TOO_LARGE = "请求体超出体积限制";
-    public static final String UNSUPPORTED_MEDIA_TYPE = "不支持的内容类型";
+    public static final String UNSUPPORTED_MEDIA_TYPE = "不支持的 Content-Type";
     public static final String METHOD_NOT_ALLOWED = "请求方法不被允许";
     public static final String API_NOT_FOUND = "接口不存在";
     public static final String SYSTEM_ERROR = "系统异常";

@@ -11,9 +11,9 @@ public final class ValidationMessages {
     public static final String ATLAS_ID_REQUIRED = "图集ID不能为空";
     public static final String GRAPH_NAME_REQUIRED = "图名不能为空";
     public static final String GRAPH_NAME_TOO_LONG = "图名最长" + GraphConstants.MAX_NAME_LENGTH;
-    public static final String GRAPH_REV_REQUIRED = "版本号不能为空";
-    public static final String GRAPH_CONTENT_REQUIRED = "图内容不能为空";
-    public static final String GRAPHS_REQUIRED = "图列表不能为空";
+    public static final String GRAPH_REV_REQUIRED = "rev不能为空";
+    public static final String GRAPH_CONTENT_REQUIRED = "content不能为空";
+    public static final String GRAPHS_REQUIRED = "graphs不能为空";
     public static final String GRAPH_BATCH_TOO_LARGE = "单次最多保存" + GraphConstants.MAX_BATCH_SIZE + "张图";
     public static final String ATLAS_NAME_REQUIRED = "图集名称不能为空";
     public static final String ATLAS_NAME_TOO_LONG = "图集名称最多" + AtlasConstants.MAX_NAME_LENGTH + "个字符";

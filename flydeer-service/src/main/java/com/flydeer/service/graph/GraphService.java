@@ -108,8 +108,7 @@ public class GraphService {
     }
 
     public List<GraphSaveResultVO> batchSave(GraphBatchSaveRequest request)
-            throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException, BadRequestException,
-                    GraphContentTooLargeException {
+            throws AtlasNotFoundException, AtlasForbiddenException, AtlasNotVisibleException, BadRequestException {
         atlasService.requireEditable(request.getAtlasId(), request.getAllUserIds());
         List<GraphBatchItemRequest> graphs = request.getGraphs();
         if (graphs.size() > graphConfig.getMaxBatchSize()) {
